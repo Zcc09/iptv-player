@@ -95,7 +95,9 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
     }
     val shown = remember(all, query, group, favoritesOnly, favorites) {
         all.asSequence()
-            .filter { group == null || it.group == group }
+            // Searching is a question about every channel; keeping the group
+            // filter on makes an existing channel look missing.
+            .filter { query.isNotBlank() || group == null || it.group == group }
             .filter { !favoritesOnly || favorites.contains(it.id) }
             .filter {
                 query.isBlank() ||

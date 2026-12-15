@@ -72,6 +72,12 @@ import com.zcc09.iptvplayer.core.WatchHistory
 
 internal fun vodCatKey(playlistId: String, kind: MediaKind) = "$playlistId|${kind.name}"
 
+/** Virtual category id: every category the panel lists, merged. */
+private const val ALL_CATEGORY = "__all__"
+
+/** Categories pulled for All before showing what has arrived (~10 items each). */
+private const val ALL_CATEGORY_CAP = 80
+
 internal fun vodItemKey(playlistId: String, kind: MediaKind, categoryId: String) =
     "$playlistId|${kind.name}|$categoryId"
 
@@ -189,28 +195,51 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
     val context = LocalContext.current
     val cats = categories[vodCatKey(playlistId, kind)].orEmpty()
     var query by remember(kind) { mutableStateOf("") }
-    var selected by remember(playlistId, kind) { mutableStateOf<String?>(null) }
+    var selected by remember(playlistId, kind) { mutableStateOf<String?>(ALL_CATEGORY) }
 
     LaunchedEffect(playlistId, kind) {
         if (cats.isEmpty()) Repo.loadVodCategoriesAsync(playlistId, kind)
     }
-    // Nothing renders until a category is chosen, so choose the first one.
-    LaunchedEffect(cats) {
-        if (selected == null && cats.isNotEmpty()) selected = cats.first().id
-    }
+    // All is preselected: a viewer who does not know which category a title sits
+    // in should not have to guess before seeing anything.
 
     val categoryId = selected
     val loadingCats = busySet.contains(vodCatKey(playlistId, kind))
     val loadingItems = categoryId != null &&
         busySet.contains(vodItemKey(playlistId, kind, categoryId))
-    val items = categoryId?.let { itemsMap[vodItemKey(playlistId, kind, it)] }.orEmpty()
+    val allItems = remember(cats, itemsMap) {
+        cats.asSequence()
+            .mapNotNull { itemsMap[vodItemKey(playlistId, kind, it.id)] }
+            .flatten()
+            .distinctBy { it.id }
+            .toList()
+    }
+    val items = if (categoryId == ALL_CATEGORY) {
+        allItems
+    } else {
+        categoryId?.let { itemsMap[vodItemKey(playlistId, kind, it)] }.orEmpty()
+    }
     val loadingText = stringResource(
         if (kind == MediaKind.MOVIE) R.string.vod_loading_movies else R.string.vod_loading_shows
     )
 
-    LaunchedEffect(playlistId, kind, categoryId) {
-        if (categoryId != null && !itemsMap.containsKey(vodItemKey(playlistId, kind, categoryId))) {
-            Repo.loadVodItemsAsync(playlistId, kind, categoryId)
+    // A self-hosted panel answers an unfiltered catalogue request with tens of
+    // megabytes, so All fills one category at a time and shows what has arrived.
+    val needsAll = categoryId == ALL_CATEGORY || query.isNotBlank()
+    LaunchedEffect(playlistId, kind, categoryId, needsAll) {
+        if (!needsAll) {
+            if (categoryId != null && !itemsMap.containsKey(vodItemKey(playlistId, kind, categoryId))) {
+                Repo.loadVodItemsAsync(playlistId, kind, categoryId)
+            }
+            return@LaunchedEffect
+        }
+        var fetched = 0
+        for (c in cats) {
+            if (fetched >= ALL_CATEGORY_CAP) break
+            val key = vodItemKey(playlistId, kind, c.id)
+            if (Repo.vodItems.value.containsKey(key)) continue
+            Repo.loadVodItems(playlistId, kind, c.id)
+            fetched += 1
         }
     }
 
@@ -220,9 +249,14 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
         if (query.isBlank()) cats
         else cats.filter { it.name.contains(query, ignoreCase = true) }
     }
-    val shown = remember(items, query) {
-        if (query.isBlank()) items
-        else items.filter { it.name.contains(query, ignoreCase = true) }
+    val shown = remember(items, allItems, query) {
+        if (query.isBlank()) {
+            items
+        } else {
+            // A search is a question about the whole catalogue: narrowing it to
+            // the selected chip first is how a viewer concludes a title is missing.
+            allItems.filter { it.name.contains(query, ignoreCase = true) }
+        }
     }
 
     VodSearchField(
@@ -262,6 +296,13 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                item {
+                    FilterChip(
+                        selected = categoryId == ALL_CATEGORY,
+                        onClick = { selected = ALL_CATEGORY },
+                        label = { Text(stringResource(R.string.vod_all_categories)) }
+                    )
+                }
                 items(chipCats, key = { it.id }) { c: VodCategory ->
                     FilterChip(
                         selected = categoryId == c.id,

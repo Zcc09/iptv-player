@@ -97,6 +97,7 @@
     <string name="channels_cd_remove_favourite">Remove favourite</string>
 
     <!-- Movies / Shows / Series (VodTab) -->
+    <string name="vod_all_categories">All</string>
     <string name="vod_tab_live">Live</string>
     <string name="vod_tab_guide">Guide</string>
     <string name="vod_tab_movies">Movies</string>

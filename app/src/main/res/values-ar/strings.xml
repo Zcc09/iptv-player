@@ -105,6 +105,7 @@
     <string name="channels_cd_remove_favourite">إزالة من المفضلة</string>
 
     <!-- Movies / Shows / Series (VodTab) -->
+    <string name="vod_all_categories">الكل</string>
     <string name="vod_tab_live">مباشر</string>
     <string name="vod_tab_guide">الدليل</string>
     <string name="vod_tab_movies">أفلام</string>
