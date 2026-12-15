@@ -170,12 +170,24 @@ object EpgStore {
                 }
                 // Guides the viewer added app-wide fill channels the provider
                 // left without a schedule; the provider's own data wins.
-                val merged = EpgMerge.merge(fetched.programs, EpgSources.cachedMerged())
-                // Display names travel with the extra guides too, so matching
-                // works when the good feed was added app-wide rather than as
-                // this playlist's URL. The playlist's own names win on conflict.
-                val names = LinkedHashMap<String, String>(EpgSources.cachedMergedNames())
-                names.putAll(fetched.names)
+                //
+                // Only THIS playlist's channels are copied across, and they are
+                // matched by name here rather than merged wholesale: a public
+                // feed carries ~87,000 programmes, and serialising all of them
+                // into the playlist cache is a ~45 MB single allocation that OOMs
+                // on save (seen on the E2E emulator as EPG_SAVE_FAILED).
+                val extraPrograms = EpgSources.cachedMerged()
+                val extraNames = EpgSources.cachedMergedNames()
+                val merged = LinkedHashMap(fetched.programs)
+                val names = LinkedHashMap(fetched.names)
+                for (ch in Repo.channelsOf(playlist.id)) {
+                    val key = ch.epgId.ifBlank { ch.streamId.toString() }
+                    if (merged[key]?.isNotEmpty() == true) continue
+                    val hit = EpgMatch.best(ch.name, extraNames) ?: continue
+                    val schedule = extraPrograms[hit.first] ?: continue
+                    if (schedule.isEmpty()) continue
+                    merged[key] = schedule
+                }
                 EpgCache(
                     fetchedAt = System.currentTimeMillis(),
                     missing = merged.isEmpty(),

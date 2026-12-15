@@ -312,14 +312,16 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
             }
 
             val current = cats.firstOrNull { it.id == categoryId }
+            val currentName = current?.name
+                ?: if (categoryId == ALL_CATEGORY) stringResource(R.string.vod_all_categories) else null
             VodCountLine(
                 when {
                     loadingItems -> loadingText
-                    current != null -> stringResource(
+                    currentName != null -> stringResource(
                         R.string.vod_count_in_category,
                         L10n.num(shown.size),
                         L10n.num(items.size),
-                        current.name
+                        currentName
                     )
                     else -> pluralStringResource(
                         R.plurals.category_count,

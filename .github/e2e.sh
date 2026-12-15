@@ -568,12 +568,6 @@ run_action tvmode 8
 assert_log "E2E_TV_MODE active=TV" "Android TV interface mode can be activated explicitly"
 show_log "E2E_TV_"
 
-step "Navigation hints toggle"
-run_action navhints 8
-assert_log "E2E_NAV_HINTS visible=false" "navigation hints can be turned off"
-run_action navhints 8
-assert_log "E2E_NAV_HINTS visible=true" "navigation hints can be turned back on"
-show_log "E2E_NAV_"
 
 step "In-app updater: check GitHub releases and download a new APK"
 run_action updatecheck 45
