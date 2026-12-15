@@ -1,12 +1,10 @@
 package com.zcc09.iptvplayer.ui
 
 import android.view.KeyEvent
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,8 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,27 +20,226 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val TvFocusedBorderColor = Color(0xFF46B37C) // same signal green as the phone UI
-val TvCardBackground = Color(0xFF171A1E)
-val TvCardFocusedBackground = Color(0xFF1F2329)
+/**
+ * Ten-foot tokens for the TV tree.
+ *
+ * Everything here is derived from the palette in Theme.kt: surface steps for
+ * hierarchy, and exactly one accent (`colorScheme.primary`) for focus and the
+ * primary action. No private TV colours.
+ */
+val TvOverscanH = 48.dp
+val TvOverscanV = 32.dp
+val TvRailWidth = 236.dp
+
+/** Two weights only: 400 body/meta, 500 title/label. */
+val TvTitleStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Medium,
+    fontSize = 30.sp,
+    lineHeight = 36.sp
+)
+val TvSectionStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Medium,
+    fontSize = 20.sp,
+    lineHeight = 26.sp
+)
+val TvBodyStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 19.sp,
+    lineHeight = 26.sp
+)
+val TvBodyStrongStyle = TvBodyStyle.copy(fontWeight = FontWeight.Medium)
+val TvMetaStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 15.sp,
+    lineHeight = 20.sp
+)
+val TvMetaStrongStyle = TvMetaStyle.copy(fontWeight = FontWeight.Medium)
+val TvMonoStyle = TvMetaStyle.copy(fontFamily = FontFamily.Monospace)
 
 /**
- * 10-foot TV card that scales up and illuminates when focused via D-pad or Gamepad.
+ * The one focus affordance in the ten-foot tree: a surface step plus a 2dp
+ * accent outline. Nothing scales, so neighbours never shift under the D-pad.
+ *
+ * Activation is handled here (DPAD_CENTER / ENTER / gamepad A on key down) and
+ * never through `clickable`, so a single OK press cannot fire twice. Touch tap
+ * still works via pointerInput for the rare touch use of the TV layout.
+ */
+@Composable
+fun TvFocusSurface(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(12.dp),
+    restColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    focusedColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    restBorder: Color = MaterialTheme.colorScheme.outline,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    onFocusChange: (Boolean) -> Unit = {},
+    onSpecialKey: ((Int) -> Boolean)? = null,
+    content: @Composable (focused: Boolean) -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val currentOnClick by rememberUpdatedState(onClick)
+    val currentOnFocus by rememberUpdatedState(onFocusChange)
+    val currentSpecial by rememberUpdatedState(onSpecialKey)
+
+    Surface(
+        shape = shape,
+        color = if (focused) focusedColor else restColor,
+        border = BorderStroke(2.dp, if (focused) accent else restBorder),
+        modifier = modifier
+            .onFocusChanged {
+                if (it.isFocused != focused) {
+                    focused = it.isFocused
+                    currentOnFocus(it.isFocused)
+                }
+            }
+            .focusable()
+            .onKeyEvent { event -> handleTvKey(event, currentOnClick, currentSpecial) }
+            .pointerInput(Unit) { detectTapGestures(onTap = { currentOnClick() }) }
+            .semantics { role = Role.Button }
+    ) {
+        content(focused)
+    }
+}
+
+private fun handleTvKey(
+    event: androidx.compose.ui.input.key.KeyEvent,
+    onClick: () -> Unit,
+    onSpecialKey: ((Int) -> Boolean)?
+): Boolean {
+    if (event.type != KeyEventType.KeyDown) return false
+    val code = event.nativeKeyEvent.keyCode
+    if (onSpecialKey?.invoke(code) == true) return true
+    return when (code) {
+        KeyEvent.KEYCODE_DPAD_CENTER,
+        KeyEvent.KEYCODE_ENTER,
+        KeyEvent.KEYCODE_NUMPAD_ENTER,
+        KeyEvent.KEYCODE_BUTTON_A -> {
+            onClick()
+            true
+        }
+        else -> false
+    }
+}
+
+/**
+ * A ten-foot text action ("Play", "Add a playlist", "Try again").
+ *
+ * [primary] marks the one action a state is about; it is tinted with the
+ * primary container and turns into the same loud focus treatment as every
+ * other control when the D-pad lands on it.
+ */
+@Composable
+fun TvActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    requester: FocusRequester? = null,
+    leadingIcon: ImageVector? = null,
+    onFocusChange: (Boolean) -> Unit = {},
+    onSpecialKey: ((Int) -> Boolean)? = null
+) {
+    val cs = MaterialTheme.colorScheme
+    TvFocusSurface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        modifier = (if (requester != null) Modifier.focusRequester(requester) else Modifier).then(modifier),
+        restColor = if (primary) cs.primaryContainer else cs.surfaceVariant,
+        focusedColor = cs.surfaceContainerHighest,
+        restBorder = if (primary) cs.primary.copy(alpha = 0.55f) else cs.outline,
+        onFocusChange = onFocusChange,
+        onSpecialKey = onSpecialKey
+    ) { focused ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 11.dp)
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = if (focused) cs.primary else cs.onSurface,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(
+                text = label,
+                style = TvBodyStrongStyle,
+                color = when {
+                    focused -> cs.onSurface
+                    primary -> cs.onPrimaryContainer
+                    else -> cs.onSurface
+                },
+                maxLines = 1
+            )
+        }
+    }
+}
+
+/**
+ * A channel's logo at ten-foot size, or a quiet monogram when the playlist
+ * carries no logo (so the slot never shows a placeholder glyph).
+ */
+@Composable
+fun TvChannelMark(
+    name: String,
+    logo: String,
+    size: Dp,
+    modifier: Modifier = Modifier
+) {
+    if (logo.isNotBlank()) {
+        RemoteImage(url = logo, contentDescription = name, size = size, modifier = modifier)
+    } else {
+        Box(
+            modifier = modifier
+                .size(size)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "·",
+                style = TvSectionStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
+ * Compatible card used by the player OSD and the recordings list.
+ *
+ * Same focus affordance as [TvFocusSurface] (surface step + 2dp outline, no
+ * scale) and the same signature the rest of the app compiles against.
  */
 @Composable
 fun TvFocusableCard(
@@ -51,184 +247,28 @@ fun TvFocusableCard(
     modifier: Modifier = Modifier,
     onSpecialKey: ((Int) -> Boolean)? = null,
     shape: Shape = RoundedCornerShape(12.dp),
-    focusedBorderColor: Color = TvFocusedBorderColor,
+    focusedBorderColor: Color = MaterialTheme.colorScheme.primary,
     content: @Composable (isFocused: Boolean) -> Unit
 ) {
-    var isFocused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.05f else 1.0f,
-        animationSpec = tween(durationMillis = 140),
-        label = "tvCardScale"
-    )
-
-    Card(
+    TvFocusSurface(
+        onClick = onClick,
+        modifier = modifier,
         shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isFocused) TvCardFocusedBackground else TvCardBackground
-        ),
-        border = if (isFocused) {
-            BorderStroke(3.dp, focusedBorderColor)
-        } else {
-            BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
-        },
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isFocused) 12.dp else 2.dp
-        ),
-        modifier = modifier
-            .scale(scale)
-            .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
-            .clickable(onClick = onClick)
-            .onKeyEvent { keyEvent ->
-                if (keyEvent.type == KeyEventType.KeyDown) {
-                    val code = keyEvent.nativeKeyEvent.keyCode
-                    if (onSpecialKey?.invoke(code) == true) {
-                        return@onKeyEvent true
-                    }
-                    when (code) {
-                        KeyEvent.KEYCODE_DPAD_CENTER,
-                        KeyEvent.KEYCODE_ENTER,
-                        KeyEvent.KEYCODE_BUTTON_A -> {
-                            onClick()
-                            true
-                        }
-                        else -> false
-                    }
-                } else false
-            }
-    ) {
-        content(isFocused)
-    }
-}
-
-/**
- * Focusable row button for TV sidebar navigation.
- */
-@Composable
-fun TvNavButton(
-    label: String,
-    iconText: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    badgeText: String? = null
-) {
-    var isFocused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.04f else 1.0f,
-        animationSpec = tween(120),
-        label = "tvNavScale"
+        accent = focusedBorderColor,
+        onSpecialKey = onSpecialKey,
+        content = content
     )
-
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = when {
-            isFocused -> TvFocusedBorderColor
-            selected -> Color(0xFF1F2329)
-            else -> Color.Transparent
-        },
-        border = if (isFocused) {
-            BorderStroke(2.dp, Color.White)
-        } else if (selected) {
-            BorderStroke(1.dp, TvFocusedBorderColor.copy(alpha = 0.4f))
-        } else null,
-        modifier = modifier
-            .scale(scale)
-            .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
-            .clickable(onClick = onClick)
-            .onKeyEvent { keyEvent ->
-                if (keyEvent.type == KeyEventType.KeyDown) {
-                    val code = keyEvent.nativeKeyEvent.keyCode
-                    if (code == KeyEvent.KEYCODE_DPAD_CENTER ||
-                        code == KeyEvent.KEYCODE_ENTER ||
-                        code == KeyEvent.KEYCODE_BUTTON_A
-                    ) {
-                        onClick()
-                        true
-                    } else false
-                } else false
-            }
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Text(
-                text = iconText,
-                fontSize = 18.sp,
-                modifier = Modifier.padding(end = 10.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (selected || isFocused) FontWeight.Bold else FontWeight.Normal,
-                color = if (isFocused) Color.Black else Color.White,
-                modifier = Modifier.weight(1f),
-                maxLines = 1
-            )
-            if (!badgeText.isNullOrBlank()) {
-                Surface(
-                    color = if (isFocused) Color.Black.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(6.dp)
-                ) {
-                    Text(
-                        text = badgeText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isFocused) Color.Black else Color(0xFF9AA3AD),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-        }
-    }
 }
 
 /**
- * Controller / Remote button prompt indicator (e.g. [A] Play, [Y] Fav, [B] Back).
- */
-@Composable
-fun RemoteButtonHint(
-    buttonLabel: String,
-    actionName: String,
-    modifier: Modifier = Modifier,
-    buttonColor: Color = Color(0xFF2A2F36),
-    textColor: Color = Color(0xFFE9EBEE)
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(4.dp),
-            color = buttonColor,
-            modifier = Modifier.padding(end = 5.dp)
-        ) {
-            Text(
-                text = buttonLabel,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
-            )
-        }
-        Text(
-            text = actionName,
-            fontSize = 12.sp,
-            color = textColor
-        )
-    }
-}
-
-/**
- * Small badge indicating stream quality or type (4K, HD, LIVE, TS, HLS).
+ * Compact label badge kept for the player OSD. The TV home does not use badges:
+ * facts are plain text there.
  */
 @Composable
 fun TvBadge(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color(0xFF46B37C)
+    color: Color = MaterialTheme.colorScheme.primary
 ) {
     Surface(
         shape = RoundedCornerShape(4.dp),
@@ -239,7 +279,7 @@ fun TvBadge(
         Text(
             text = text,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = Color.White,
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
         )

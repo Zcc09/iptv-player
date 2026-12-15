@@ -19,8 +19,8 @@ android {
         applicationId = "com.zcc09.iptvplayer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "2.3.2"
+        versionCode = 21
+        versionName = "2.4.0"
         vectorDrawables.useSupportLibrary = false
     }
 

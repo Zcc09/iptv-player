@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -49,10 +49,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.Channel
 import com.zcc09.iptvplayer.core.EpgStore
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.PlaylistType
 import com.zcc09.iptvplayer.core.Repo
 import kotlinx.coroutines.delay
@@ -61,6 +67,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIVE) {
     val playlist = remember(playlistId) { Repo.playlist(playlistId) }
+    val context = LocalContext.current
     val channelsMap by Repo.channels.collectAsState()
     val favorites by Repo.favorites.collectAsState()
     val busy by Repo.busy.collectAsState()
@@ -115,10 +122,15 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(playlist?.name ?: "Channels") },
+                title = {
+                    Text(playlist?.name ?: stringResource(R.string.channels_title_fallback))
+                },
                 navigationIcon = {
                     IconButton(onClick = { Nav.pop() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
                     }
                 },
                 actions = {
@@ -128,9 +140,18 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                         )
                     }
                     IconButton(onClick = {
-                        Repo.postStatus("Refreshing ${playlist?.name ?: "playlist"}…")
+                        Repo.postStatus(
+                            playlist?.name?.let {
+                                context.getString(R.string.channels_status_refreshing, it)
+                            } ?: context.getString(R.string.channels_status_refreshing_generic)
+                        )
                         Repo.refreshAsync(playlistId)
-                    }) { Icon(Icons.Default.Refresh, contentDescription = "Refresh") }
+                    }) {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh)
+                        )
+                    }
                 }
             )
         }
@@ -146,7 +167,7 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
             // hiding the tabs.
             if (!vodAvailable && playlist?.type == PlaylistType.M3U) {
                 Text(
-                    "Movies and Shows need this server's Xtream login — a plain M3U link only carries live channels.",
+                    stringResource(R.string.channels_m3u_notice),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -155,12 +176,15 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search channels") },
+                placeholder = { Text(stringResource(R.string.channels_search)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear")
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.cd_clear)
+                            )
                         }
                     }
                 },
@@ -182,7 +206,7 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                         onClick = { favoritesOnly = !favoritesOnly },
                         // Heart, not a star: the row toggle below is a heart, and
                         // one concept gets one icon.
-                        label = { Text("Favourites") },
+                        label = { Text(stringResource(R.string.channels_favourites)) },
                         leadingIcon = {
                             Icon(
                                 imageVector = if (favoritesOnly) {
@@ -201,7 +225,9 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                         FilterChip(
                             selected = group == null,
                             onClick = { group = null },
-                            label = { Text("All (${all.size})") }
+                            label = {
+                                Text(stringResource(R.string.channels_all, L10n.num(all.size)))
+                            }
                         )
                     }
                     items(groups, key = { it }) { g ->
@@ -214,13 +240,23 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                 }
             }
 
+            // Counts carry Western digits (L10n.num): a %d placeholder formatted
+            // with the Arabic locale could otherwise shape them as ٠١٢٣.
+            val countText = if (shown.size == all.size) {
+                // "24 of 24" is noise when nothing is filtered out.
+                pluralStringResource(R.plurals.channel_count, all.size, L10n.num(all.size))
+            } else {
+                stringResource(
+                    R.string.channels_count_filtered,
+                    L10n.num(shown.size),
+                    L10n.num(all.size)
+                )
+            }
+            val updatedText = playlist?.lastRefresh?.takeIf { it > 0 }?.let { millis ->
+                "  ·  " + stringResource(R.string.channels_updated, formatTime(millis))
+            }.orEmpty()
             Text(
-                text = buildString {
-                    // "24 of 24" is noise when nothing is filtered out.
-                    if (shown.size == all.size) append("${all.size} channels")
-                    else append("${shown.size} of ${all.size} channels")
-                    playlist?.lastRefresh?.takeIf { it > 0 }?.let { append("  ·  updated ${formatTime(it)}") }
-                },
+                text = countText + updatedText,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -232,11 +268,14 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("No channels cached yet", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.channels_empty_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         playlist?.lastError?.takeIf { it.isNotBlank() }
-                            ?: "Tap refresh to download the channel list.",
+                            ?: stringResource(R.string.channels_empty_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (playlist?.lastError.isNullOrBlank()) {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -245,7 +284,9 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                         }
                     )
                     Spacer(Modifier.height(14.dp))
-                    TextButton(onClick = { Repo.refreshAsync(playlistId) }) { Text("Refresh now") }
+                    TextButton(onClick = { Repo.refreshAsync(playlistId) }) {
+                        Text(stringResource(R.string.channels_refresh_now))
+                    }
                 }
             } else {
                 LazyColumn(
@@ -301,9 +342,14 @@ private fun ChannelRow(
                 // Channel numbers come from tvg-chno / Xtream num: they are what
                 // a remote types, so show them instead of hiding them.
                 if (channel.number > 0) {
+                    // Channel numbers are figures: monospace is right here (and
+                    // only here - Arabic text must never be forced into monospace).
+                    // Western digits keep the number typeable on a remote.
                     Text(
-                        text = channel.number.toString(),
-                        style = MaterialTheme.typography.labelMedium,
+                        text = L10n.num(channel.number),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .width(34.dp)
@@ -332,7 +378,13 @@ private fun ChannelRow(
         IconButton(onClick = onToggleFavorite) {
             Icon(
                 imageVector = if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = if (favorite) "Remove favourite" else "Add favourite",
+                contentDescription = stringResource(
+                    if (favorite) {
+                        R.string.channels_cd_remove_favourite
+                    } else {
+                        R.string.channels_cd_add_favourite
+                    }
+                ),
                 tint = if (favorite) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -340,6 +392,10 @@ private fun ChannelRow(
                 }
             )
         }
-        Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = MaterialTheme.colorScheme.primary)
+        Icon(
+            Icons.Default.PlayArrow,
+            contentDescription = stringResource(R.string.cd_play),
+            tint = MaterialTheme.colorScheme.primary
+        )
     }
 }

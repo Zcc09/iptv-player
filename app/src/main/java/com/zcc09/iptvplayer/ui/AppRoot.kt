@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,9 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zcc09.iptvplayer.BuildConfig
+import com.zcc09.iptvplayer.R
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.PlayUpdate
 import com.zcc09.iptvplayer.core.Repo
 import com.zcc09.iptvplayer.core.TvDetector
@@ -46,6 +52,10 @@ fun AppRoot() {
     val uiModePref by Repo.uiMode.collectAsState()
     val usePreviewPane by Repo.previewPane.collectAsState()
     val gamepadActive by TvDetector.gamepadDetected.collectAsState()
+    val language by L10n.tag.collectAsState()
+    // The wrapped context already reports RTL for Arabic; providing the local
+    // explicitly keeps every layout mirrored even if a device lags the flip.
+    val layoutDirection = if (L10n.isArabic(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -78,7 +88,8 @@ fun AppRoot() {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        when (val screen = Nav.current) {
+        CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+            when (val screen = Nav.current) {
             is Screen.Home -> {
                 if (isTvMode && !adaptive.stacked) {
                     // TV mode forced on a phone-sized window keeps the phone
@@ -106,8 +117,9 @@ fun AppRoot() {
             is Screen.EpgSources -> EpgSourcesScreen()
         }
 
+            UpdateDialog()
+        }
         StatusBanner(text = status, modifier = Modifier.align(Alignment.BottomCenter))
-        UpdateDialog()
     }
 
     BackHandler(enabled = Nav.canGoBack) { Nav.pop() }
@@ -122,7 +134,7 @@ private fun UpdateDialog() {
         is UpdateState.Available -> {
             AlertDialog(
                 onDismissRequest = { Updater.dismissUpdate() },
-                title = { Text("🚀 Update Available: ${state.info.versionName}") },
+                title = { Text(stringResource(R.string.update_available_title, state.info.versionName)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         Text(
@@ -133,7 +145,10 @@ private fun UpdateDialog() {
                         if (state.info.apkSize > 0) {
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "Size: ${VersionTools.formatBytes(state.info.apkSize)}",
+                                text = stringResource(
+                                    R.string.update_size,
+                                    VersionTools.formatBytes(state.info.apkSize)
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -141,7 +156,7 @@ private fun UpdateDialog() {
                         if (state.info.notes.isNotBlank()) {
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                text = "Release notes:",
+                                text = stringResource(R.string.update_release_notes),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -162,12 +177,12 @@ private fun UpdateDialog() {
                 },
                 confirmButton = {
                     Button(onClick = { Updater.startDownload(context, state.info) }) {
-                        Text("Download & Install")
+                        Text(stringResource(R.string.update_download_install))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { Updater.dismissUpdate() }) {
-                        Text("Later")
+                        Text(stringResource(R.string.update_later))
                     }
                 }
             )
@@ -176,14 +191,18 @@ private fun UpdateDialog() {
         is UpdateState.Downloading -> {
             AlertDialog(
                 onDismissRequest = { /* Prevent accidental cancel during download */ },
-                title = { Text("Downloading Update…") },
+                title = { Text(stringResource(R.string.update_downloading_title)) },
                 text = {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                     ) {
                         Text(
-                            text = if (state.percent >= 0) "${state.percent}%" else "Downloading…",
+                            text = if (state.percent >= 0) {
+                                "${L10n.num(state.percent)}%"
+                            } else {
+                                stringResource(R.string.update_downloading)
+                            },
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -202,7 +221,10 @@ private fun UpdateDialog() {
                                 "${VersionTools.formatBytes(state.downloadedBytes)} / " +
                                     VersionTools.formatBytes(state.totalBytes)
                             } else {
-                                "${VersionTools.formatBytes(state.downloadedBytes)} downloaded"
+                                stringResource(
+                                    R.string.update_downloaded,
+                                    VersionTools.formatBytes(state.downloadedBytes)
+                                )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -216,18 +238,18 @@ private fun UpdateDialog() {
         is UpdateState.ReadyToInstall -> {
             AlertDialog(
                 onDismissRequest = { Updater.dismissUpdate() },
-                title = { Text("Update Ready to Install") },
+                title = { Text(stringResource(R.string.update_ready_title)) },
                 text = {
-                    Text("The update has been downloaded. Press Install to update Internet TV Player now.")
+                    Text(stringResource(R.string.update_ready_body))
                 },
                 confirmButton = {
                     Button(onClick = { Updater.installApk(context, state.apkFile) }) {
-                        Text("Install")
+                        Text(stringResource(R.string.update_install))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { Updater.dismissUpdate() }) {
-                        Text("Later")
+                        Text(stringResource(R.string.update_later))
                     }
                 }
             )
@@ -236,11 +258,11 @@ private fun UpdateDialog() {
         is UpdateState.Error -> {
             AlertDialog(
                 onDismissRequest = { Updater.dismissUpdate() },
-                title = { Text("Update Check") },
+                title = { Text(stringResource(R.string.update_check_title)) },
                 text = { Text(state.message) },
                 confirmButton = {
                     Button(onClick = { Updater.dismissUpdate() }) {
-                        Text("OK")
+                        Text(stringResource(R.string.update_ok))
                     }
                 }
             )

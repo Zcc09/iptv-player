@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Internet TV Player</string>
+    <string name="cast_app_id">CC1AD845</string>
+
+    <!-- Common / content descriptions -->
+    <string name="cd_back">رجوع</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_refresh">تحديث</string>
+    <string name="cd_edit">تعديل</string>
+    <string name="cd_delete">حذف</string>
+    <string name="cd_clear">مسح</string>
+    <string name="cd_play">تشغيل</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_retry">إعادة المحاولة</string>
+
+    <!-- AppRoot: update dialogs -->
+    <string name="update_available_title">يتوفر تحديث: %1$s</string>
+    <string name="update_size">الحجم: %1$s</string>
+    <string name="update_release_notes">ملاحظات الإصدار:</string>
+    <string name="update_download_install">تنزيل وتثبيت</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_downloading_title">جارٍ تنزيل التحديث…</string>
+    <string name="update_downloading">جارٍ التنزيل…</string>
+    <string name="update_downloaded">تم تنزيل %1$s</string>
+    <string name="update_ready_title">التحديث جاهز للتثبيت</string>
+    <string name="update_ready_body">تم تنزيل التحديث. اضغط «تثبيت» لتحديث Internet TV Player الآن.</string>
+    <string name="update_install">تثبيت</string>
+    <string name="update_check_title">فحص التحديثات</string>
+    <string name="update_ok">حسنًا</string>
+
+    <!-- Playlists screen -->
+    <string name="playlists_tv_mode">وضع التلفاز</string>
+    <string name="playlists_status_switched_tv">تم التبديل إلى وضع Android TV وذراع التحكم</string>
+    <string name="playlists_cd_refresh_all">تحديث الكل</string>
+    <string name="playlists_cd_add">إضافة قائمة</string>
+    <string name="playlists_remove_title">إزالة قائمة التشغيل؟</string>
+    <string name="playlists_remove_body">سيتم حذف «%1$s» وقائمة قنواتها المخزّنة من هذا الجهاز.</string>
+    <string name="playlists_removed_status">تمت إزالة %1$s</string>
+    <string name="playlists_empty_title">لا توجد قوائم تشغيل بعد</string>
+    <string name="playlists_empty_desc">أضف رابط قائمة M3U، أو خادم Xtream Codes (XC) مع اسم المستخدم وكلمة المرور.</string>
+    <string name="playlists_add_first">أضف أول قائمة تشغيل</string>
+    <string name="playlists_type_xtream">حساب Xtream</string>
+    <string name="playlists_type_m3u">قائمة M3U</string>
+    <string name="playlists_last_update">آخر تحديث: %1$s</string>
+    <string name="playlists_never">أبدًا</string>
+    <string name="playlists_auto_refresh_on">تحديث تلقائي كل %1$s</string>
+    <string name="playlists_auto_refresh_off">التحديث التلقائي متوقف</string>
+    <string name="playlists_last_error">آخر خطأ: %1$s</string>
+    <plurals name="channel_count">
+        <item quantity="zero">لا قنوات</item>
+        <item quantity="one">%1$s قناة</item>
+        <item quantity="two">قناتان</item>
+        <item quantity="few">%1$s قنوات</item>
+        <item quantity="many">%1$s قناة</item>
+        <item quantity="other">%1$s قناة</item>
+    </plurals>
+
+    <!-- Mode chooser -->
+    <string name="mode_title_fallback">قائمة التشغيل</string>
+    <string name="mode_cd_back">العودة إلى قوائم التشغيل</string>
+    <string name="mode_live_title">البث المباشر</string>
+    <string name="mode_live_detail">شاهد قائمة القنوات مع معاينة</string>
+    <string name="mode_movies_title">أفلام</string>
+    <string name="mode_movies_detail">أفلام من هذا المزوّد</string>
+    <string name="mode_shows_title">مسلسلات</string>
+    <string name="mode_shows_detail">مسلسلات وحلقات</string>
+    <string name="mode_guide_title">دليل البرامج</string>
+    <string name="mode_guide_detail">ما يُعرض الآن على القنوات</string>
+    <string name="mode_recordings_title">التسجيلات</string>
+    <string name="mode_recordings_detail">تسجيلات محفوظة على هذا الجهاز</string>
+    <plurals name="favourite_count">
+        <item quantity="zero">لا مفضلات</item>
+        <item quantity="one">%1$s مفضلة</item>
+        <item quantity="two">مفضلتان</item>
+        <item quantity="few">%1$s مفضلات</item>
+        <item quantity="many">%1$s مفضلة</item>
+        <item quantity="other">%1$s مفضلة</item>
+    </plurals>
+
+    <!-- Cast sheet -->
+    <string name="cast_title">البث إلى التلفاز</string>
+    <string name="cast_starting">جارٍ البدء على %1$s…</string>
+    <string name="cast_playing">يُعرض على %1$s</string>
+    <string name="cast_searching">جارٍ البحث عن أجهزة تلفاز…</string>
+    <string name="cast_no_tvs">لم يتم العثور على أجهزة تلفاز</string>
+    <string name="cast_search_again">البحث مرة أخرى</string>
+    <string name="cast_stop">إيقاف البث</string>
+
+    <!-- Channels screen -->
+    <string name="channels_title_fallback">القنوات</string>
+    <string name="channels_status_refreshing">جارٍ تحديث %1$s…</string>
+    <string name="channels_status_refreshing_generic">جارٍ تحديث قائمة التشغيل…</string>
+    <string name="channels_m3u_notice">تحتاج أفلام ومسلسلات إلى تسجيل الدخول عبر Xtream من هذا الخادم — رابط M3U العادي يحمل القنوات المباشرة فقط.</string>
+    <string name="channels_search">البحث في القنوات</string>
+    <string name="channels_favourites">المفضلة</string>
+    <string name="channels_all">الكل (%1$s)</string>
+    <string name="channels_count_filtered">%1$s من %2$s قناة</string>
+    <string name="channels_updated">محدّث %1$s</string>
+    <string name="channels_empty_title">لم تُخزَّن أي قنوات بعد</string>
+    <string name="channels_empty_desc">اضغط تحديث لتنزيل قائمة القنوات.</string>
+    <string name="channels_refresh_now">تحديث الآن</string>
+    <string name="channels_cd_add_favourite">إضافة إلى المفضلة</string>
+    <string name="channels_cd_remove_favourite">إزالة من المفضلة</string>
+
+    <!-- Movies / Shows / Series (VodTab) -->
+    <string name="vod_tab_live">مباشر</string>
+    <string name="vod_tab_guide">الدليل</string>
+    <string name="vod_tab_movies">أفلام</string>
+    <string name="vod_tab_shows">مسلسلات</string>
+    <string name="vod_tab_recordings">التسجيلات</string>
+    <string name="vod_loading_categories">جارٍ تحميل الفئات…</string>
+    <string name="vod_loading_movies">جارٍ تحميل الأفلام…</string>
+    <string name="vod_loading_shows">جارٍ تحميل المسلسلات…</string>
+    <string name="vod_no_movie_categories">لا توجد فئات أفلام</string>
+    <string name="vod_no_show_categories">لا توجد فئات مسلسلات</string>
+    <string name="vod_no_catalogue">لا يحتوي هذا الحساب على كتالوج أفلام ومسلسلات، أو أنه فارغ.</string>
+    <string name="vod_no_categories_match">لا توجد فئات تطابق «%1$s»</string>
+    <string name="vod_count_in_category">%1$s من %2$s في %3$s</string>
+    <string name="vod_loading_episodes">جارٍ تحميل الحلقات…</string>
+    <string name="vod_no_episodes">لم يتم العثور على حلقات</string>
+    <string name="vod_no_episodes_desc">لم يُرجع الخادم أي حلقات لهذا المسلسل.</string>
+    <string name="vod_season">الموسم %1$s</string>
+    <string name="vod_episode">الحلقة %1$s</string>
+    <string name="vod_nothing_in_category">لا يوجد شيء في هذه الفئة</string>
+    <string name="vod_pick_another">اختر فئة أخرى، أو حاول مرة أخرى.</string>
+    <string name="vod_search_movies">البحث في الأفلام</string>
+    <string name="vod_search_shows">البحث في المسلسلات</string>
+    <string name="vod_kind_series">مسلسل</string>
+    <string name="vod_continue_watching">متابعة المشاهدة</string>
+    <string name="vod_watched">%1$s%% مشاهدة</string>
+    <string name="vod_cd_open_series">فتح المسلسل</string>
+    <string name="vod_cd_play_episode">تشغيل الحلقة</string>
+    <string name="vod_status_url_failed">تعذّر بناء رابط تشغيل لـ %1$s</string>
+    <plurals name="episode_count">
+        <item quantity="zero">لا حلقات</item>
+        <item quantity="one">%1$s حلقة</item>
+        <item quantity="two">حلقتان</item>
+        <item quantity="few">%1$s حلقات</item>
+        <item quantity="many">%1$s حلقة</item>
+        <item quantity="other">%1$s حلقة</item>
+    </plurals>
+    <plurals name="category_count">
+        <item quantity="zero">لا فئات</item>
+        <item quantity="one">%1$s فئة</item>
+        <item quantity="two">فئتان</item>
+        <item quantity="few">%1$s فئات</item>
+        <item quantity="many">%1$s فئة</item>
+        <item quantity="other">%1$s فئة</item>
+    </plurals>
+
+    <!-- Settings screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_interface">الواجهة والتحكم</string>
+    <string name="settings_interface_desc">اختر واجهة Android TV وذراع التحكم المريحة للمسافة، أو واجهة اللمس العادية للهاتف.</string>
+    <string name="settings_mode_auto">تلقائي</string>
+    <string name="settings_mode_tv">تلفاز وذراع تحكم</string>
+    <string name="settings_mode_touch">لمس</string>
+    <string name="settings_mode_auto_status">وضع الواجهة: اكتشاف تلقائي</string>
+    <string name="settings_mode_tv_status">وضع الواجهة: Android TV وذراع التحكم</string>
+    <string name="settings_mode_touch_status">وضع الواجهة: لمس الهاتف</string>
+    <string name="settings_preview_pane">معاينة بجانب القائمة</string>
+    <string name="settings_preview_pane_desc">على التلفاز أو الشاشة العريضة، اعرض القناة قيد التشغيل إلى جانب قائمة القنوات مع دليل برامجها وتفاصيل البث أسفلها.</string>
+    <string name="settings_guide">دليل البرامج</string>
+    <string name="settings_guide_desc">يعرض دليل البرامج ما يُعرض الآن وما يليه على كل قناة مباشرة (حسابات Xtream Codes فقط).</string>
+    <string name="settings_guide_hours_2">2 ساعة</string>
+    <string name="settings_guide_hours_4">4 ساعات</string>
+    <string name="settings_guide_hours_6">6 ساعات</string>
+    <string name="settings_now_playing">يُعرض الآن</string>
+    <string name="settings_now_playing_desc">اعرض البرنامج الحالي أسفل اسم كل قناة في قائمة القنوات.</string>
+    <string name="settings_playback">التشغيل</string>
+    <string name="settings_user_agent">وكيل المستخدم (User-Agent) لطلبات البث</string>
+    <string name="settings_user_agent_desc">بعض المزوّدين لا يستجيبون إلا لمشغّل معيّن. الرمز IPTVPlayer/1.0 (Android) يعمل مع معظم خوادم Dispatcharr/Xtream.</string>
+    <string name="settings_user_agent_save">حفظ وكيل المستخدم</string>
+    <string name="settings_user_agent_saved">تم حفظ وكيل المستخدم</string>
+    <string name="settings_recording">التسجيل</string>
+    <string name="settings_keep_recording">متابعة التسجيل عند تغيير القناة</string>
+    <string name="settings_keep_recording_desc">إيقاف: تبديل القناة يوقف التسجيل الجاري. تشغيل: يستمر التسجيل من البث الأصلي حتى توقفه بنفسك.</string>
+    <string name="settings_keep_recording_on">تستمر التسجيلات عبر تغيير القنوات</string>
+    <string name="settings_keep_recording_off">تتوقف التسجيلات عند تغيير القناة</string>
+    <string name="settings_casting">البث إلى التلفاز</string>
+    <string name="settings_casting_desc">لا يستطيع Chromecast تشغيل بث MPEG-TS الخام الذي تستخدمه معظم خدمات IPTV. يحوّل المرحّل البث إلى HLS على هذا الهاتف لتتمكن أي شاشة Chromecast أو Google TV أو Android TV من تشغيله.</string>
+    <string name="settings_cast_auto">تلقائي</string>
+    <string name="settings_cast_direct">مباشر</string>
+    <string name="settings_cast_relay">مرحّل</string>
+    <string name="settings_relay_line">مرحّل HLS: %1$s</string>
+    <string name="settings_phone_address">عنوان الهاتف للتلفاز: %1$s</string>
+    <string name="settings_not_on_wifi">غير متصل بشبكة Wi-Fi</string>
+    <string name="settings_refresh_status">تحديث الحالة</string>
+    <string name="settings_stop_relay">إيقاف المرحّل</string>
+    <string name="settings_relay_stopped">تم إيقاف المرحّل</string>
+    <string name="settings_playlists">قوائم التشغيل</string>
+    <plurals name="playlists_saved">
+        <item quantity="zero">لا توجد قوائم محفوظة.</item>
+        <item quantity="one">قائمة واحدة محفوظة. يعمل التحديث التلقائي في الخلفية وفق الفاصل الزمني المحدد لكل قائمة (15 دقيقة كحد أدنى).</item>
+        <item quantity="two">قائمتان محفوظتان. يعمل التحديث التلقائي في الخلفية وفق الفاصل الزمني المحدد لكل قائمة (15 دقيقة كحد أدنى).</item>
+        <item quantity="few">%1$s قوائم محفوظة. يعمل التحديث التلقائي في الخلفية وفق الفاصل الزمني المحدد لكل قائمة (15 دقيقة كحد أدنى).</item>
+        <item quantity="many">%1$s قائمة محفوظة. يعمل التحديث التلقائي في الخلفية وفق الفاصل الزمني المحدد لكل قائمة (15 دقيقة كحد أدنى).</item>
+        <item quantity="other">%1$s قائمة محفوظة. يعمل التحديث التلقائي في الخلفية وفق الفاصل الزمني المحدد لكل قائمة (15 دقيقة كحد أدنى).</item>
+    </plurals>
+    <string name="settings_refresh_all">تحديث الكل الآن</string>
+    <string name="settings_refresh_all_status">جارٍ تحديث جميع قوائم التشغيل…</string>
+    <string name="settings_updates">التحديثات</string>
+    <string name="settings_updates_self">الإصدار الحالي: v%1$s\nيحدّث هذا الإصدار نفسه من إصدارات GitHub: عند نشر إصدار جديد يُنزَّل ويُثبَّت مباشرةً من التطبيق.</string>
+    <string name="settings_updates_play">الإصدار الحالي: v%1$s\nيتولى Google Play تحديث هذا الإصدار. استخدم الزر أدناه لطلب إصدار جديد من Play — يُنزَّل في الخلفية ويُعاد تشغيل التطبيق عند جاهزيته.</string>
+    <string name="settings_check_updates">التحقق من التحديثات الآن</string>
+    <string name="settings_checking_github">جارٍ التحقق من GitHub…</string>
+    <string name="settings_checking_play">جارٍ التحقق من Google Play…</string>
+    <string name="settings_speed">اختبار سرعة الخادم</string>
+    <string name="settings_speed_desc">يقيس الوصلة بين هذا الجهاز والمزوّد: سرعة الاستجابة وكمية البث الفعلي المنزَّلة في الثانية.</string>
+    <string name="settings_add_playlist_first">أضف قائمة تشغيل أولًا.</string>
+    <string name="settings_not_tested">لم يُختبر بعد</string>
+    <string name="settings_test">اختبار</string>
+    <string name="settings_testing">جارٍ الاختبار…</string>
+    <string name="settings_guide_sources">مصادر دليل البرامج</string>
+    <string name="settings_guide_sources_desc">أضف دليل XMLTV عامًا للقنوات التي يتركها مزوّدك دون جدول برامج. دليل مزوّدك له الأولوية دائمًا حيث يتوفر.</string>
+    <string name="settings_manage_guides">إدارة الأدلة</string>
+    <string name="settings_backup">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_backup_desc">ملف JSON واحد بقوائم التشغيل والمفضلة ونقاط الاستئناف — مفيد عند إعداد جهاز ثانٍ. تبقى إعدادات الجهاز هنا.</string>
+    <string name="settings_export_backup">تصدير نسخة احتياطية</string>
+    <string name="settings_import_backup">استيراد نسخة احتياطية</string>
+    <string name="settings_export_cancelled">تم إلغاء التصدير</string>
+    <string name="settings_backup_written">تمت كتابة النسخة الاحتياطية: %1$s</string>
+    <string name="settings_export_failed">فشل التصدير: %1$s</string>
+    <string name="settings_import_cancelled">تم إلغاء الاستيراد</string>
+    <string name="settings_not_backup">هذا الملف ليس نسخة احتياطية من Internet TV Player</string>
+    <string name="settings_restored">تمت استعادة %1$s — جارٍ تنزيل قوائم القنوات…</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_about_text">Internet TV Player %1$s (إصدار البناء %2$s)\nقوائم M3U وحسابات Xtream Codes، تشغيل عبر Media3/ExoPlayer، دعم Chromecast، وتحديث تلقائي في الخلفية.</string>
+</resources>

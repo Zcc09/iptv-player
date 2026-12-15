@@ -1,4 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Internet TV Player</string>
     <string name="cast_app_id">CC1AD845</string>
+
+    <!-- Common / content descriptions -->
+    <string name="cd_back">Back</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_play">Play</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- AppRoot: update dialogs -->
+    <string name="update_available_title">Update Available: %1$s</string>
+    <string name="update_size">Size: %1$s</string>
+    <string name="update_release_notes">Release notes:</string>
+    <string name="update_download_install">Download &amp; Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading_title">Downloading Update…</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_downloaded">%1$s downloaded</string>
+    <string name="update_ready_title">Update Ready to Install</string>
+    <string name="update_ready_body">The update has been downloaded. Press Install to update Internet TV Player now.</string>
+    <string name="update_install">Install</string>
+    <string name="update_check_title">Update Check</string>
+    <string name="update_ok">OK</string>
+
+    <!-- Playlists screen -->
+    <string name="playlists_tv_mode">TV mode</string>
+    <string name="playlists_status_switched_tv">Switched to Android TV &amp; Gamepad mode</string>
+    <string name="playlists_cd_refresh_all">Refresh all</string>
+    <string name="playlists_cd_add">Add playlist</string>
+    <string name="playlists_remove_title">Remove playlist?</string>
+    <string name="playlists_remove_body">\"%1$s\" and its cached channel list will be deleted from this device.</string>
+    <string name="playlists_removed_status">Removed %1$s</string>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Add an M3U playlist link, or an Xtream Codes (XC) server with your username and password.</string>
+    <string name="playlists_add_first">Add your first playlist</string>
+    <string name="playlists_type_xtream">Xtream account</string>
+    <string name="playlists_type_m3u">M3U playlist</string>
+    <string name="playlists_last_update">Last update: %1$s</string>
+    <string name="playlists_never">never</string>
+    <string name="playlists_auto_refresh_on">auto-refresh every %1$s</string>
+    <string name="playlists_auto_refresh_off">auto-refresh off</string>
+    <string name="playlists_last_error">Last error: %1$s</string>
+    <plurals name="channel_count">
+        <item quantity="one">%1$s channel</item>
+        <item quantity="other">%1$s channels</item>
+    </plurals>
+
+    <!-- Mode chooser -->
+    <string name="mode_title_fallback">Playlist</string>
+    <string name="mode_cd_back">Back to playlists</string>
+    <string name="mode_live_title">Live TV</string>
+    <string name="mode_live_detail">Watch the channel list with a preview</string>
+    <string name="mode_movies_title">Movies</string>
+    <string name="mode_movies_detail">Films from this provider</string>
+    <string name="mode_shows_title">Shows</string>
+    <string name="mode_shows_detail">Series and episodes</string>
+    <string name="mode_guide_title">TV guide</string>
+    <string name="mode_guide_detail">What is on now, across channels</string>
+    <string name="mode_recordings_title">Recordings</string>
+    <string name="mode_recordings_detail">Captures saved on this device</string>
+    <plurals name="favourite_count">
+        <item quantity="one">%1$s favourite</item>
+        <item quantity="other">%1$s favourites</item>
+    </plurals>
+
+    <!-- Cast sheet -->
+    <string name="cast_title">Cast</string>
+    <string name="cast_starting">Starting on %1$s…</string>
+    <string name="cast_playing">Playing on %1$s</string>
+    <string name="cast_searching">Looking for TVs…</string>
+    <string name="cast_no_tvs">No TVs found</string>
+    <string name="cast_search_again">Search again</string>
+    <string name="cast_stop">Stop casting</string>
+
+    <!-- Channels screen -->
+    <string name="channels_title_fallback">Channels</string>
+    <string name="channels_status_refreshing">Refreshing %1$s…</string>
+    <string name="channels_status_refreshing_generic">Refreshing playlist…</string>
+    <string name="channels_m3u_notice">Movies and Shows need this server\'s Xtream login — a plain M3U link only carries live channels.</string>
+    <string name="channels_search">Search channels</string>
+    <string name="channels_favourites">Favourites</string>
+    <string name="channels_all">All (%1$s)</string>
+    <string name="channels_count_filtered">%1$s of %2$s channels</string>
+    <string name="channels_updated">updated %1$s</string>
+    <string name="channels_empty_title">No channels cached yet</string>
+    <string name="channels_empty_desc">Tap refresh to download the channel list.</string>
+    <string name="channels_refresh_now">Refresh now</string>
+    <string name="channels_cd_add_favourite">Add favourite</string>
+    <string name="channels_cd_remove_favourite">Remove favourite</string>
+
+    <!-- Movies / Shows / Series (VodTab) -->
+    <string name="vod_tab_live">Live</string>
+    <string name="vod_tab_guide">Guide</string>
+    <string name="vod_tab_movies">Movies</string>
+    <string name="vod_tab_shows">Shows</string>
+    <string name="vod_tab_recordings">Recordings</string>
+    <string name="vod_loading_categories">Loading categories…</string>
+    <string name="vod_loading_movies">Loading movies…</string>
+    <string name="vod_loading_shows">Loading shows…</string>
+    <string name="vod_no_movie_categories">No movie categories</string>
+    <string name="vod_no_show_categories">No show categories</string>
+    <string name="vod_no_catalogue">This account has no VOD catalogue, or it is empty.</string>
+    <string name="vod_no_categories_match">no categories match \"%1$s\"</string>
+    <string name="vod_count_in_category">%1$s of %2$s in %3$s</string>
+    <string name="vod_loading_episodes">Loading episodes…</string>
+    <string name="vod_no_episodes">No episodes found</string>
+    <string name="vod_no_episodes_desc">The panel returned no episodes for this series.</string>
+    <string name="vod_season">Season %1$s</string>
+    <string name="vod_episode">Episode %1$s</string>
+    <string name="vod_nothing_in_category">Nothing in this category</string>
+    <string name="vod_pick_another">Pick another category, or try again.</string>
+    <string name="vod_search_movies">Search movies</string>
+    <string name="vod_search_shows">Search shows</string>
+    <string name="vod_kind_series">Series</string>
+    <string name="vod_continue_watching">Continue watching</string>
+    <string name="vod_watched">%1$s%% watched</string>
+    <string name="vod_cd_open_series">Open series</string>
+    <string name="vod_cd_play_episode">Play episode</string>
+    <string name="vod_status_url_failed">Could not build a playback URL for %1$s</string>
+    <plurals name="episode_count">
+        <item quantity="one">%1$s episode</item>
+        <item quantity="other">%1$s episodes</item>
+    </plurals>
+    <plurals name="category_count">
+        <item quantity="one">%1$s category</item>
+        <item quantity="other">%1$s categories</item>
+    </plurals>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_interface">Interface &amp; Controls</string>
+    <string name="settings_interface_desc">Select whether to use the 10-foot Android TV &amp; Remote interface or standard Mobile Touch interface.</string>
+    <string name="settings_mode_auto">Auto</string>
+    <string name="settings_mode_tv">TV &amp; remote</string>
+    <string name="settings_mode_touch">Touch</string>
+    <string name="settings_mode_auto_status">Interface mode: Auto-detect</string>
+    <string name="settings_mode_tv_status">Interface mode: Android TV &amp; Remote</string>
+    <string name="settings_mode_touch_status">Interface mode: Mobile Touch</string>
+    <string name="settings_preview_pane">Preview beside the list</string>
+    <string name="settings_preview_pane_desc">On a TV or wide screen, show the playing channel to the right of the channel list, with its guide and stream details underneath.</string>
+    <string name="settings_guide">TV Guide</string>
+    <string name="settings_guide_desc">The programme guide shows what is now and next on each live channel (Xtream Codes accounts only).</string>
+    <string name="settings_guide_hours_2">2h</string>
+    <string name="settings_guide_hours_4">4h</string>
+    <string name="settings_guide_hours_6">6h</string>
+    <string name="settings_now_playing">Now playing</string>
+    <string name="settings_now_playing_desc">Show the current programme under each channel name in the channel list.</string>
+    <string name="settings_playback">Playback</string>
+    <string name="settings_user_agent">User-Agent for stream requests</string>
+    <string name="settings_user_agent_desc">Some providers only answer to a specific player. IPTVPlayer/1.0 (Android) works for most Dispatcharr/Xtream servers.</string>
+    <string name="settings_user_agent_save">Save User-Agent</string>
+    <string name="settings_user_agent_saved">User-Agent saved</string>
+    <string name="settings_recording">Recording</string>
+    <string name="settings_keep_recording">Keep recording when channel changes</string>
+    <string name="settings_keep_recording_desc">Off: switching to another channel stops the current recording. On: the capture keeps running on the original stream until you stop it.</string>
+    <string name="settings_keep_recording_on">Recordings keep running across channel changes</string>
+    <string name="settings_keep_recording_off">Recordings stop on channel change</string>
+    <string name="settings_casting">Casting</string>
+    <string name="settings_casting_desc">Chromecast cannot play raw MPEG-TS, which is what most IPTV streams are. The relay converts the stream to HLS on this phone so any Chromecast, Google TV or Android TV can play it.</string>
+    <string name="settings_cast_auto">Auto</string>
+    <string name="settings_cast_direct">Direct</string>
+    <string name="settings_cast_relay">Relay</string>
+    <string name="settings_relay_line">HLS relay: %1$s</string>
+    <string name="settings_phone_address">Phone address for the TV: %1$s</string>
+    <string name="settings_not_on_wifi">not on Wi-Fi</string>
+    <string name="settings_refresh_status">Refresh status</string>
+    <string name="settings_stop_relay">Stop relay</string>
+    <string name="settings_relay_stopped">Relay stopped</string>
+    <string name="settings_playlists">Playlists</string>
+    <plurals name="playlists_saved">
+        <item quantity="one">%1$s saved. Auto-refresh runs in the background at the interval set on each playlist (minimum 15 minutes).</item>
+        <item quantity="other">%1$s saved. Auto-refresh runs in the background at the interval set on each playlist (minimum 15 minutes).</item>
+    </plurals>
+    <string name="settings_refresh_all">Refresh all now</string>
+    <string name="settings_refresh_all_status">Refreshing all playlists…</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_updates_self">Current version: v%1$s\nThis build updates itself from GitHub Releases: when a new version is published it is downloaded and installed straight from the app.</string>
+    <string name="settings_updates_play">Current version: v%1$s\nThis build is updated by Google Play. Use the button below to ask Play for a new version — it downloads in the background and the app restarts when it is ready.</string>
+    <string name="settings_check_updates">Check for updates now</string>
+    <string name="settings_checking_github">Checking GitHub for updates…</string>
+    <string name="settings_checking_play">Checking Google Play for updates…</string>
+    <string name="settings_speed">Server speed test</string>
+    <string name="settings_speed_desc">Measures the link between this device and the provider: how fast it answers, and how much a real stream downloads per second.</string>
+    <string name="settings_add_playlist_first">Add a playlist first.</string>
+    <string name="settings_not_tested">Not tested yet</string>
+    <string name="settings_test">Test</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_guide_sources">TV guide sources</string>
+    <string name="settings_guide_sources_desc">Add a public XMLTV guide for channels your provider leaves without a schedule. Your provider\'s own guide always wins where it exists.</string>
+    <string name="settings_manage_guides">Manage guides</string>
+    <string name="settings_backup">Backup &amp; restore</string>
+    <string name="settings_backup_desc">One JSON file with your playlists, favourites and resume points — handy when you set up a second device. Device settings stay here.</string>
+    <string name="settings_export_backup">Export backup</string>
+    <string name="settings_import_backup">Import backup</string>
+    <string name="settings_export_cancelled">Export cancelled</string>
+    <string name="settings_backup_written">Backup written: %1$s</string>
+    <string name="settings_export_failed">Export failed: %1$s</string>
+    <string name="settings_import_cancelled">Import cancelled</string>
+    <string name="settings_not_backup">That file is not an Internet TV Player backup</string>
+    <string name="settings_restored">Restored %1$s — downloading channel lists…</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_text">Internet TV Player %1$s (build %2$s)\nM3U playlists and Xtream Codes accounts, Media3/ExoPlayer playback, Chromecast support, background auto-refresh.</string>
 </resources>

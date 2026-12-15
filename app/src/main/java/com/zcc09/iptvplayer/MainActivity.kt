@@ -1,11 +1,13 @@
 package com.zcc09.iptvplayer
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.zcc09.iptvplayer.core.DebugHooks
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.Logx
 import com.zcc09.iptvplayer.core.TvDetector
 import com.zcc09.iptvplayer.ui.AppRoot
@@ -13,8 +15,19 @@ import com.zcc09.iptvplayer.ui.IptvTheme
 
 class MainActivity : ComponentActivity() {
 
+    /**
+     * No appcompat here, so the chosen language is applied by wrapping the base
+     * context: every resource lookup (res/values-ar), the configuration and the
+     * RTL layout direction follow the saved locale. L10n.apply() persists the
+     * language and calls recreate(), which runs this again.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(L10n.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        L10n.init(applicationContext)
         setContent {
             IptvTheme {
                 AppRoot()

@@ -17,10 +17,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import android.content.Context
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,11 +46,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.Channel
 import com.zcc09.iptvplayer.core.Episode
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.MediaKind
 import com.zcc09.iptvplayer.core.Repo
 import com.zcc09.iptvplayer.core.VodCategory
@@ -72,13 +78,16 @@ internal fun vodItemKey(playlistId: String, kind: MediaKind, categoryId: String)
 /** Tabs of the channels screen row: Live, (Movies, Shows for VOD accounts), Recordings. */
 enum class ChannelsTab { LIVE, GUIDE, MOVIE, SERIES, RECORDINGS }
 
-private fun ChannelsTab.label(): String = when (this) {
-    ChannelsTab.LIVE -> "Live"
-    ChannelsTab.GUIDE -> "Guide"
-    ChannelsTab.MOVIE -> "Movies"
-    ChannelsTab.SERIES -> "Shows"
-    ChannelsTab.RECORDINGS -> "Recordings"
-}
+@Composable
+private fun ChannelsTab.label(): String = stringResource(
+    when (this) {
+        ChannelsTab.LIVE -> R.string.vod_tab_live
+        ChannelsTab.GUIDE -> R.string.vod_tab_guide
+        ChannelsTab.MOVIE -> R.string.vod_tab_movies
+        ChannelsTab.SERIES -> R.string.vod_tab_shows
+        ChannelsTab.RECORDINGS -> R.string.vod_tab_recordings
+    }
+)
 
 private fun ChannelsTab.mediaKind(): MediaKind = when (this) {
     ChannelsTab.MOVIE -> MediaKind.MOVIE
@@ -133,16 +142,23 @@ internal fun VodScreen(
                 title = {
                     Text(
                         when (tab) {
-                            ChannelsTab.RECORDINGS -> "Recordings"
-                            ChannelsTab.GUIDE -> "Guide"
+                            ChannelsTab.RECORDINGS -> stringResource(R.string.vod_tab_recordings)
+                            ChannelsTab.GUIDE -> stringResource(R.string.vod_tab_guide)
                             else -> playlist?.name
-                                ?: if (tab == ChannelsTab.MOVIE) "Movies" else "Shows"
+                                ?: if (tab == ChannelsTab.MOVIE) {
+                                    stringResource(R.string.vod_tab_movies)
+                                } else {
+                                    stringResource(R.string.vod_tab_shows)
+                                }
                         }
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = { Nav.pop() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
                     }
                 }
             )
@@ -170,6 +186,7 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
     val busySet by Repo.vodBusy.collectAsState()
     val errors by Repo.vodErrors.collectAsState()
 
+    val context = LocalContext.current
     val cats = categories[vodCatKey(playlistId, kind)].orEmpty()
     var query by remember(kind) { mutableStateOf("") }
     var selected by remember(playlistId, kind) { mutableStateOf<String?>(null) }
@@ -187,7 +204,9 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
     val loadingItems = categoryId != null &&
         busySet.contains(vodItemKey(playlistId, kind, categoryId))
     val items = categoryId?.let { itemsMap[vodItemKey(playlistId, kind, it)] }.orEmpty()
-    val noun = if (kind == MediaKind.MOVIE) "movies" else "shows"
+    val loadingText = stringResource(
+        if (kind == MediaKind.MOVIE) R.string.vod_loading_movies else R.string.vod_loading_shows
+    )
 
     LaunchedEffect(playlistId, kind, categoryId) {
         if (categoryId != null && !itemsMap.containsKey(vodItemKey(playlistId, kind, categoryId))) {
@@ -209,7 +228,9 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
     VodSearchField(
         query = query,
         onChange = { query = it },
-        placeholder = if (kind == MediaKind.MOVIE) "Search movies" else "Search shows"
+        placeholder = stringResource(
+            if (kind == MediaKind.MOVIE) R.string.vod_search_movies else R.string.vod_search_shows
+        )
     )
 
     // "Continue watching" sits above the catalogue: the title someone was in the
@@ -217,13 +238,19 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
     if (kind == MediaKind.MOVIE) ContinueWatchingRow(playlistId)
 
     when {
-        loadingCats && cats.isEmpty() -> VodLoading("Loading categories…")
+        loadingCats && cats.isEmpty() -> VodLoading(stringResource(R.string.vod_loading_categories))
 
         cats.isEmpty() -> {
             val key = vodCatKey(playlistId, kind)
             VodEmpty(
-                title = "No ${if (kind == MediaKind.MOVIE) "movie" else "show"} categories",
-                detail = errors[key] ?: "This account has no VOD catalogue, or it is empty.",
+                title = stringResource(
+                    if (kind == MediaKind.MOVIE) {
+                        R.string.vod_no_movie_categories
+                    } else {
+                        R.string.vod_no_show_categories
+                    }
+                ),
+                detail = errors[key] ?: stringResource(R.string.vod_no_catalogue),
                 isError = errors[key] != null,
                 onRetry = { Repo.loadVodCategoriesAsync(playlistId, kind) }
             )
@@ -245,7 +272,7 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
                 if (chipCats.isEmpty()) {
                     item {
                         Text(
-                            "no categories match \"$query\"",
+                            stringResource(R.string.vod_no_categories_match, query),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -255,20 +282,29 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
             val current = cats.firstOrNull { it.id == categoryId }
             VodCountLine(
                 when {
-                    loadingItems -> "Loading $noun…"
-                    current != null -> "${shown.size} of ${items.size} in ${current.name}"
-                    else -> "${cats.size} categories"
+                    loadingItems -> loadingText
+                    current != null -> stringResource(
+                        R.string.vod_count_in_category,
+                        L10n.num(shown.size),
+                        L10n.num(items.size),
+                        current.name
+                    )
+                    else -> pluralStringResource(
+                        R.plurals.category_count,
+                        cats.size,
+                        L10n.num(cats.size)
+                    )
                 }
             )
 
             when {
-                loadingItems && items.isEmpty() -> VodLoading("Loading $noun…")
+                loadingItems && items.isEmpty() -> VodLoading(loadingText)
 
                 items.isEmpty() -> {
                     val key = vodItemKey(playlistId, kind, categoryId ?: "")
                     VodEmpty(
-                        title = "Nothing in this category",
-                        detail = errors[key] ?: "Pick another category, or try again.",
+                        title = stringResource(R.string.vod_nothing_in_category),
+                        detail = errors[key] ?: stringResource(R.string.vod_pick_another),
                         isError = errors[key] != null,
                         onRetry = {
                             categoryId?.let { Repo.loadVodItemsAsync(playlistId, kind, it) }
@@ -285,7 +321,7 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
                             item = item,
                             onOpen = {
                                 if (kind == MediaKind.MOVIE) {
-                                    playMovie(playlistId, item, current?.name)
+                                    playMovie(context, playlistId, item, current?.name)
                                 } else {
                                     Nav.push(Screen.Series(playlistId, item.id, item.name))
                                 }
@@ -299,10 +335,10 @@ internal fun VodTab(playlistId: String, kind: MediaKind) {
 }
 
 /** A film is just a stream URL with a poster, so it plays straight away. */
-internal fun playMovie(playlistId: String, item: VodItem, category: String?) {
+internal fun playMovie(context: Context, playlistId: String, item: VodItem, category: String?) {
     val url = Repo.movieUrl(playlistId, item)
     if (url.isNullOrBlank()) {
-        Repo.postStatus("Could not build a playback URL for ${item.name}")
+        Repo.postStatus(context.getString(R.string.vod_status_url_failed, item.name))
         return
     }
     val channel = Channel(
@@ -338,7 +374,7 @@ private fun VodRow(item: VodItem, onOpen: () -> Unit) {
             // A viewer reads "2014 · 6.5★"; the container only shows when the panel
             // gave nothing better (a series has none - its episodes do).
             val sub = when (item.kind) {
-                MediaKind.SERIES -> "Series"
+                MediaKind.SERIES -> stringResource(R.string.vod_kind_series)
                 else -> listOfNotNull(
                     item.year.takeIf { it.isNotBlank() },
                     item.rating.takeIf { it.isNotBlank() }?.let { "$it★" },
@@ -356,11 +392,18 @@ private fun VodRow(item: VodItem, onOpen: () -> Unit) {
         }
         Icon(
             imageVector = if (item.kind == MediaKind.SERIES) {
-                Icons.Default.KeyboardArrowRight
+                // AutoMirrored: the chevron points the other way in RTL.
+                Icons.AutoMirrored.Filled.KeyboardArrowRight
             } else {
                 Icons.Default.PlayArrow
             },
-            contentDescription = if (item.kind == MediaKind.SERIES) "Open series" else "Play",
+            contentDescription = stringResource(
+                if (item.kind == MediaKind.SERIES) {
+                    R.string.vod_cd_open_series
+                } else {
+                    R.string.cd_play
+                }
+            ),
             tint = MaterialTheme.colorScheme.primary
         )
     }
@@ -376,7 +419,10 @@ private fun VodSearchField(query: String, onChange: (String) -> Unit, placeholde
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onChange("") }) {
-                    Icon(Icons.Default.Clear, contentDescription = "Clear")
+                    Icon(
+                        Icons.Default.Clear,
+                        contentDescription = stringResource(R.string.cd_clear)
+                    )
                 }
             }
         },
@@ -429,7 +475,7 @@ private fun VodEmpty(title: String, detail: String, isError: Boolean, onRetry: (
             }
         )
         Spacer(Modifier.height(14.dp))
-        TextButton(onClick = onRetry) { Text("Retry") }
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
     }
 }
 
@@ -450,7 +496,10 @@ internal fun SeriesScreen(playlistId: String, seriesId: Int, title: String) {
                 title = { Text(title, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = { Nav.pop() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
                     }
                 }
             )
@@ -458,16 +507,22 @@ internal fun SeriesScreen(playlistId: String, seriesId: Int, title: String) {
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                list == null -> VodLoading("Loading episodes…")
+                list == null -> VodLoading(stringResource(R.string.vod_loading_episodes))
                 list.isEmpty() -> VodEmpty(
-                    title = "No episodes found",
-                    detail = "The panel returned no episodes for this series.",
+                    title = stringResource(R.string.vod_no_episodes),
+                    detail = stringResource(R.string.vod_no_episodes_desc),
                     isError = false,
                     onRetry = { episodes = null }
                 )
 
                 else -> {
-                    VodCountLine("${list.size} episodes")
+                    VodCountLine(
+                        pluralStringResource(
+                            R.plurals.episode_count,
+                            list.size,
+                            L10n.num(list.size)
+                        )
+                    )
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = 24.dp)
@@ -476,7 +531,7 @@ internal fun SeriesScreen(playlistId: String, seriesId: Int, title: String) {
                         bySeason.forEach { (season, eps) ->
                             item(key = "season-$season") {
                                 Text(
-                                    "Season $season",
+                                    stringResource(R.string.vod_season, L10n.num(season)),
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.padding(
                                         horizontal = 14.dp,
@@ -500,7 +555,9 @@ internal fun SeriesScreen(playlistId: String, seriesId: Int, title: String) {
 
 private fun playEpisode(playlistId: String, seriesTitle: String, ep: Episode) {
     val url = Repo.episodeUrl(playlistId, ep) ?: return
-    val label = ep.title.ifBlank { "$seriesTitle S${ep.season}E${ep.number}" }
+    // "S1E5" is a format notation, not a sentence: keep the Latin letters and
+    // Western digits in both languages.
+    val label = ep.title.ifBlank { "$seriesTitle S${L10n.num(ep.season)}E${L10n.num(ep.number)}" }
     val channel = Channel(
         id = "episode:$playlistId:${ep.id}",
         playlistId = playlistId,
@@ -522,14 +579,16 @@ private fun EpisodeRow(episode: Episode, onPlay: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "E${episode.number}",
+            "E${L10n.num(episode.number)}",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(44.dp)
         )
         Column(Modifier.weight(1f)) {
             Text(
-                episode.title.ifBlank { "Episode ${episode.number}" },
+                episode.title.ifBlank {
+                    stringResource(R.string.vod_episode, L10n.num(episode.number))
+                },
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2
             )
@@ -543,7 +602,7 @@ private fun EpisodeRow(episode: Episode, onPlay: () -> Unit) {
         }
         Icon(
             Icons.Default.PlayArrow,
-            contentDescription = "Play episode",
+            contentDescription = stringResource(R.string.vod_cd_play_episode),
             tint = MaterialTheme.colorScheme.primary
         )
     }
@@ -564,7 +623,7 @@ private fun ContinueWatchingRow(playlistId: String) {
     if (resume.isEmpty()) return
 
     Text(
-        "Continue watching",
+        stringResource(R.string.vod_continue_watching),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 6.dp)
     )
@@ -611,7 +670,10 @@ private fun ContinueWatchingRow(playlistId: String) {
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "${(entry.progress * 100).toInt()}% watched",
+                    stringResource(
+                        R.string.vod_watched,
+                        L10n.num((entry.progress * 100).toInt())
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

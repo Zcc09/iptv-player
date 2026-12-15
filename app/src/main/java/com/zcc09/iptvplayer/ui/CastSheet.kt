@@ -23,10 +23,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.DlnaDevice
 
 /** One place the viewer can send the picture, whatever protocol it speaks. */
@@ -70,7 +72,7 @@ fun CastSheet(
         ) {
             Column(Modifier.padding(vertical = 18.dp)) {
                 Text(
-                    text = "Cast",
+                    text = stringResource(R.string.cast_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -79,25 +81,32 @@ fun CastSheet(
                 Spacer(Modifier.height(12.dp))
 
                 when {
-                    starting -> SheetNote(primary = true, text = "Starting on $castingTo…", progress = true)
+                    starting -> SheetNote(
+                        primary = true,
+                        text = stringResource(R.string.cast_starting, castingTo),
+                        progress = true
+                    )
                     casting -> {
-                        SheetNote(primary = false, text = "Playing on $castingTo")
+                        SheetNote(
+                            primary = false,
+                            text = stringResource(R.string.cast_playing, castingTo)
+                        )
                         Spacer(Modifier.height(2.dp))
                     }
                 }
 
                 when {
                     searching && targets.isEmpty() -> SheetNote(
-                        text = "Looking for TVs…", progress = true
+                        text = stringResource(R.string.cast_searching), progress = true
                     )
 
                     targets.isEmpty() -> {
-                        SheetNote(text = "No TVs found")
+                        SheetNote(text = stringResource(R.string.cast_no_tvs))
                         Spacer(Modifier.height(6.dp))
                         TextButton(
                             onClick = onSearchAgain,
                             modifier = Modifier.padding(horizontal = 12.dp)
-                        ) { Text("Search again") }
+                        ) { Text(stringResource(R.string.cast_search_again)) }
                     }
 
                     else -> targets.forEach { target ->
@@ -125,7 +134,7 @@ fun CastSheet(
                     TextButton(
                         onClick = onStopCasting,
                         modifier = Modifier.padding(horizontal = 12.dp)
-                    ) { Text("Stop casting") }
+                    ) { Text(stringResource(R.string.cast_stop)) }
                 }
             }
         }

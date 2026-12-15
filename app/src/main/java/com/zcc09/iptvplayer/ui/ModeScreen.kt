@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -32,10 +32,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.EpgStore
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.Playlist
 import com.zcc09.iptvplayer.core.Repo
 
@@ -59,10 +62,13 @@ fun ModeScreen(playlistId: String) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(playlist?.name ?: "Playlist") },
+                title = { Text(playlist?.name ?: stringResource(R.string.mode_title_fallback)) },
                 navigationIcon = {
                     IconButton(onClick = { Nav.pop() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back to playlists")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.mode_cd_back)
+                        )
                     }
                 }
             )
@@ -71,7 +77,10 @@ fun ModeScreen(playlistId: String) {
             // Settings live here as well as on the playlist list: this is the
             // page a viewer is on when something about the playlist is wrong.
             FloatingActionButton(onClick = { Nav.push(Screen.Settings) }) {
-                Icon(Icons.Default.Settings, contentDescription = "Settings")
+                Icon(
+                    Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.cd_settings)
+                )
             }
         }
     ) { padding ->
@@ -82,46 +91,58 @@ fun ModeScreen(playlistId: String) {
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.Top
         ) {
+            // Counts read the same in Arabic and English; the label style is used
+            // instead of monospace because Arabic text must never be forced into a
+            // monospace face. Monospace is kept for channel numbers and figures.
+            val channelText = pluralStringResource(
+                R.plurals.channel_count,
+                channels.size,
+                L10n.num(channels.size)
+            )
+            val favouriteText = pluralStringResource(
+                R.plurals.favourite_count,
+                favorites.size,
+                L10n.num(favorites.size)
+            )
             Text(
-                text = "${channels.size} channels" +
-                    if (favorites.isEmpty()) "" else "  ·  ${favorites.size} favourites",
-                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                text = if (favorites.isEmpty()) channelText else "$channelText  ·  $favouriteText",
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(16.dp))
 
             ModeCard(
-                title = "Live TV",
-                detail = "Watch the channel list with a preview",
+                title = stringResource(R.string.mode_live_title),
+                detail = stringResource(R.string.mode_live_detail),
                 primary = true,
                 onClick = { Nav.push(Screen.Channels(playlistId, ChannelsTab.LIVE)) }
             )
             if (vod) {
                 Spacer(Modifier.height(10.dp))
                 ModeCard(
-                    title = "Movies",
-                    detail = "Films from this provider",
+                    title = stringResource(R.string.mode_movies_title),
+                    detail = stringResource(R.string.mode_movies_detail),
                     onClick = { Nav.push(Screen.Channels(playlistId, ChannelsTab.MOVIE)) }
                 )
                 Spacer(Modifier.height(10.dp))
                 ModeCard(
-                    title = "Shows",
-                    detail = "Series and episodes",
+                    title = stringResource(R.string.mode_shows_title),
+                    detail = stringResource(R.string.mode_shows_detail),
                     onClick = { Nav.push(Screen.Channels(playlistId, ChannelsTab.SERIES)) }
                 )
             }
             if (guide) {
                 Spacer(Modifier.height(10.dp))
                 ModeCard(
-                    title = "TV guide",
-                    detail = "What is on now, across channels",
+                    title = stringResource(R.string.mode_guide_title),
+                    detail = stringResource(R.string.mode_guide_detail),
                     onClick = { Nav.push(Screen.Channels(playlistId, ChannelsTab.GUIDE)) }
                 )
             }
             Spacer(Modifier.height(10.dp))
             ModeCard(
-                title = "Recordings",
-                detail = "Captures saved on this device",
+                title = stringResource(R.string.mode_recordings_title),
+                detail = stringResource(R.string.mode_recordings_detail),
                 onClick = { Nav.push(Screen.Channels(playlistId, ChannelsTab.RECORDINGS)) }
             )
         }

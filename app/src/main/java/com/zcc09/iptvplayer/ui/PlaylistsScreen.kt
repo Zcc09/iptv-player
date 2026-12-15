@@ -41,14 +41,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.AppUiMode
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.Playlist
 import com.zcc09.iptvplayer.core.PlaylistType
 import com.zcc09.iptvplayer.core.Repo
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,26 +58,35 @@ fun PlaylistsScreen() {
     val playlists by Repo.playlists.collectAsState()
     val channels by Repo.channels.collectAsState()
     val busy by Repo.busy.collectAsState()
+    val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<Playlist?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Internet TV Player") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     TextButton(onClick = {
                         Repo.setUiMode(AppUiMode.TV)
-                        Repo.postStatus("Switched to Android TV & Gamepad mode")
+                        Repo.postStatus(context.getString(R.string.playlists_status_switched_tv))
                     }) {
                         // No emoji in the chrome: the label says it.
-                        Text("TV mode")
+                        Text(stringResource(R.string.playlists_tv_mode))
                     }
                     IconButton(onClick = {
-                        Repo.postStatus("Refreshing all playlists…")
+                        Repo.postStatus(context.getString(R.string.settings_refresh_all_status))
                         Repo.refreshAllAsync()
-                    }) { Icon(Icons.Default.Refresh, contentDescription = "Refresh all") }
+                    }) {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.playlists_cd_refresh_all)
+                        )
+                    }
                     IconButton(onClick = { Nav.push(Screen.Settings) }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.cd_settings)
+                        )
                     }
                 }
             )
@@ -83,11 +94,17 @@ fun PlaylistsScreen() {
         floatingActionButton = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FloatingActionButton(onClick = { Nav.push(Screen.Settings) }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings")
+                    Icon(
+                        Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.cd_settings)
+                    )
                 }
                 Spacer(Modifier.width(12.dp))
                 FloatingActionButton(onClick = { Nav.push(Screen.EditPlaylist(null)) }) {
-                    Icon(Icons.Default.Add, contentDescription = "Add playlist")
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = stringResource(R.string.playlists_cd_add)
+                    )
                 }
             }
         }
@@ -121,17 +138,21 @@ fun PlaylistsScreen() {
     pendingDelete?.let { playlist ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Remove playlist?") },
-            text = { Text("\"${playlist.name}\" and its cached channel list will be deleted from this device.") },
+            title = { Text(stringResource(R.string.playlists_remove_title)) },
+            text = { Text(stringResource(R.string.playlists_remove_body, playlist.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     Repo.delete(playlist.id)
-                    Repo.postStatus("Removed ${playlist.name}")
+                    Repo.postStatus(
+                        context.getString(R.string.playlists_removed_status, playlist.name)
+                    )
                     pendingDelete = null
-                }) { Text("Remove") }
+                }) { Text(stringResource(R.string.action_remove)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
@@ -147,15 +168,17 @@ private fun EmptyState(padding: PaddingValues) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("No playlists yet", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.playlists_empty_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Add an M3U playlist link, or an Xtream Codes (XC) server with your username and password.",
+            stringResource(R.string.playlists_empty_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(20.dp))
-        TextButton(onClick = { Nav.push(Screen.EditPlaylist(null)) }) { Text("Add your first playlist") }
+        TextButton(onClick = { Nav.push(Screen.EditPlaylist(null)) }) {
+            Text(stringResource(R.string.playlists_add_first))
+        }
     }
 }
 
@@ -184,13 +207,22 @@ private fun PlaylistCard(
                         // Sentence case, quiet text: an uppercase chip badge is
                         // chrome shouting about something that never changes.
                         Text(
-                            text = if (playlist.type == PlaylistType.XTREAM) "Xtream account" else "M3U playlist",
+                            text = if (playlist.type == PlaylistType.XTREAM) {
+                                stringResource(R.string.playlists_type_xtream)
+                            } else {
+                                stringResource(R.string.playlists_type_m3u)
+                            },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "·  $channelCount channels",
+                            // Western digits come from L10n.num via the plural arg.
+                            text = "·  " + pluralStringResource(
+                                R.plurals.channel_count,
+                                channelCount,
+                                L10n.num(channelCount)
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -202,20 +234,29 @@ private fun PlaylistCard(
             }
 
             Spacer(Modifier.height(8.dp))
+            val updatedText = if (playlist.lastRefresh == 0L) {
+                stringResource(R.string.playlists_never)
+            } else {
+                formatTime(playlist.lastRefresh)
+            }
+            val autoText = if (playlist.autoRefresh) {
+                stringResource(
+                    R.string.playlists_auto_refresh_on,
+                    intervalLabel(playlist.refreshIntervalMinutes)
+                )
+            } else {
+                stringResource(R.string.playlists_auto_refresh_off)
+            }
             Text(
-                text = buildString {
-                    append("Last update: ")
-                    append(if (playlist.lastRefresh == 0L) "never" else formatTime(playlist.lastRefresh))
-                    append("  •  auto-refresh ")
-                    append(if (playlist.autoRefresh) "every ${intervalLabel(playlist.refreshIntervalMinutes)}" else "off")
-                },
+                text = stringResource(R.string.playlists_last_update, updatedText) +
+                    "  •  " + autoText,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (playlist.lastError.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Last error: ${playlist.lastError}",
+                    text = stringResource(R.string.playlists_last_error, playlist.lastError),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -223,20 +264,34 @@ private fun PlaylistCard(
 
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, "Refresh") }
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Edit") }
-                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Delete") }
+                IconButton(onClick = onRefresh) {
+                    Icon(Icons.Default.Refresh, stringResource(R.string.cd_refresh))
+                }
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Default.Edit, stringResource(R.string.cd_edit))
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, stringResource(R.string.cd_delete))
+                }
             }
         }
     }
 }
 
-fun formatTime(millis: Long): String =
-    SimpleDateFormat("dd MMM HH:mm", Locale.US).format(Date(millis))
+/** Last-updated stamp: Arabic month names and the 12-hour clock, Western digits. */
+fun formatTime(millis: Long): String = L10n.dateTime(millis)
 
-fun intervalLabel(minutes: Int): String = when {
-    minutes < 60 -> "${minutes}m"
-    minutes % 60 == 0 && minutes < 1440 -> "${minutes / 60}h"
-    minutes == 1440 -> "24h"
-    else -> "${minutes}m"
+/**
+ * Compact refresh interval ("30m" / "2h"). The unit follows the active language
+ * (Arabic dual/plural via L10n.count) and the digits stay Western.
+ */
+fun intervalLabel(minutes: Int): String {
+    fun mins(n: Int) = L10n.count(n, "%dm|%dm", "%d دقيقة|دقيقتان|%d دقائق")
+    fun hours(n: Int) = L10n.count(n, "%dh|%dh", "%d ساعة|ساعتان|%d ساعات")
+    return when {
+        minutes < 60 -> mins(minutes)
+        minutes % 60 == 0 && minutes < 1440 -> hours(minutes / 60)
+        minutes == 1440 -> hours(24)
+        else -> mins(minutes)
+    }
 }

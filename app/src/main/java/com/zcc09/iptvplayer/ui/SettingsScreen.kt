@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -39,11 +39,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zcc09.iptvplayer.BuildConfig
+import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.AppUiMode
 import com.zcc09.iptvplayer.core.BackupCodec
 import com.zcc09.iptvplayer.core.CastMode
+import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.Net
 import com.zcc09.iptvplayer.core.PlayUpdate
 import com.zcc09.iptvplayer.core.RelayManager
@@ -58,6 +62,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val currentLang by L10n.tag.collectAsState()
     val castMode by Repo.castMode.collectAsState()
     val uiMode by Repo.uiMode.collectAsState()
     val usePreviewPane by Repo.previewPane.collectAsState()
@@ -76,7 +81,7 @@ fun SettingsScreen() {
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri == null) {
-            backupNote = "Export cancelled"
+            backupNote = context.getString(R.string.settings_export_cancelled)
             return@rememberLauncherForActivityResult
         }
         val doc = Repo.backupDoc()
@@ -86,8 +91,12 @@ fun SettingsScreen() {
             } ?: error("the chosen file could not be opened")
         }
         backupNote = result.fold(
-            onSuccess = { "Backup written: ${BackupCodec.summary(doc)}" },
-            onFailure = { "Export failed: ${it.message}" }
+            onSuccess = {
+                context.getString(R.string.settings_backup_written, BackupCodec.summary(doc))
+            },
+            onFailure = {
+                context.getString(R.string.settings_export_failed, it.message ?: "")
+            }
         )
     }
 
@@ -95,7 +104,7 @@ fun SettingsScreen() {
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) {
-            backupNote = "Import cancelled"
+            backupNote = context.getString(R.string.settings_import_cancelled)
             return@rememberLauncherForActivityResult
         }
         val text = runCatching {
@@ -103,12 +112,15 @@ fun SettingsScreen() {
         }.getOrNull()
         val doc = text?.let { BackupCodec.decode(it) }
         if (doc == null) {
-            backupNote = "That file is not an Internet TV Player backup"
+            backupNote = context.getString(R.string.settings_not_backup)
         } else {
             Repo.restore(doc)
             // Channel lists are not carried in a backup; fetch them again.
             doc.playlists.forEach { Repo.refreshAsync(it.id) }
-            backupNote = "Restored ${BackupCodec.summary(doc)} — downloading channel lists…"
+            backupNote = context.getString(
+                R.string.settings_restored,
+                BackupCodec.summary(doc)
+            )
         }
     }
 
@@ -119,10 +131,13 @@ fun SettingsScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = { Nav.pop() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
                     }
                 }
             )
@@ -135,10 +150,36 @@ fun SettingsScreen() {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            Text("Interface & Controls", style = MaterialTheme.typography.titleMedium)
+            // Language: two equal-weighted choices, matching the interface row below.
+            Text(
+                stringResource(R.string.settings_language),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                L10n.languages.forEach { language ->
+                    FilterChip(
+                        selected = currentLang == language.tag,
+                        onClick = { L10n.apply(context, language.tag) },
+                        label = { Text(language.label) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                stringResource(R.string.settings_interface),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Select whether to use the 10-foot Android TV & Remote interface or standard Mobile Touch interface.",
+                stringResource(R.string.settings_interface_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -153,27 +194,27 @@ fun SettingsScreen() {
                     selected = uiMode == AppUiMode.AUTO,
                     onClick = {
                         Repo.setUiMode(AppUiMode.AUTO)
-                        Repo.postStatus("Interface mode: Auto-detect")
+                        Repo.postStatus(context.getString(R.string.settings_mode_auto_status))
                     },
-                    label = { Text("Auto") },
+                    label = { Text(stringResource(R.string.settings_mode_auto)) },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = uiMode == AppUiMode.TV,
                     onClick = {
                         Repo.setUiMode(AppUiMode.TV)
-                        Repo.postStatus("Interface mode: Android TV & Remote")
+                        Repo.postStatus(context.getString(R.string.settings_mode_tv_status))
                     },
-                    label = { Text("TV & remote") },
+                    label = { Text(stringResource(R.string.settings_mode_tv)) },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = uiMode == AppUiMode.MOBILE,
                     onClick = {
                         Repo.setUiMode(AppUiMode.MOBILE)
-                        Repo.postStatus("Interface mode: Mobile Touch")
+                        Repo.postStatus(context.getString(R.string.settings_mode_touch_status))
                     },
-                    label = { Text("Touch") },
+                    label = { Text(stringResource(R.string.settings_mode_touch)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -186,10 +227,12 @@ fun SettingsScreen() {
                     .padding(vertical = 4.dp)
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Preview beside the list", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "On a TV or wide screen, show the playing channel to the right of " +
-                            "the channel list, with its guide and stream details underneath.",
+                        stringResource(R.string.settings_preview_pane),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        stringResource(R.string.settings_preview_pane_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -204,11 +247,13 @@ fun SettingsScreen() {
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("TV Guide", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_guide),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "The programme guide shows what is now and next on each live channel " +
-                    "(Xtream Codes accounts only).",
+                stringResource(R.string.settings_guide_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -217,7 +262,11 @@ fun SettingsScreen() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                listOf(2 to "2h", 4 to "4h", 6 to "6h").forEach { (hours, label) ->
+                listOf(
+                    2 to stringResource(R.string.settings_guide_hours_2),
+                    4 to stringResource(R.string.settings_guide_hours_4),
+                    6 to stringResource(R.string.settings_guide_hours_6)
+                ).forEach { (hours, label) ->
                     FilterChip(
                         selected = epgWindow == hours,
                         onClick = { Repo.setEpgWindowHours(hours) },
@@ -232,9 +281,12 @@ fun SettingsScreen() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Now playing", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Show the current programme under each channel name in the channel list.",
+                        stringResource(R.string.settings_now_playing),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        stringResource(R.string.settings_now_playing_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -249,33 +301,39 @@ fun SettingsScreen() {
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("Playback", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_playback),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = userAgent,
                 onValueChange = { userAgent = it },
-                label = { Text("User-Agent for stream requests") },
+                label = { Text(stringResource(R.string.settings_user_agent)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Some providers only answer to a specific player. IPTVPlayer/1.0 (Android) works for most Dispatcharr/Xtream servers.",
+                stringResource(R.string.settings_user_agent_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(8.dp))
             Button(onClick = {
                 Repo.setUserAgent(userAgent)
-                Repo.postStatus("User-Agent saved")
-            }) { Text("Save User-Agent") }
+                Repo.postStatus(context.getString(R.string.settings_user_agent_saved))
+            }) { Text(stringResource(R.string.settings_user_agent_save)) }
 
             Spacer(Modifier.height(22.dp))
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
             val keepRecording by Repo.keepRecording.collectAsState()
-            Text("Recording", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_recording),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(10.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -284,10 +342,12 @@ fun SettingsScreen() {
                     .padding(vertical = 4.dp)
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Keep recording when channel changes", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Off: switching to another channel stops the current recording. " +
-                            "On: the capture keeps running on the original stream until you stop it.",
+                        stringResource(R.string.settings_keep_recording),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        stringResource(R.string.settings_keep_recording_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -297,8 +357,10 @@ fun SettingsScreen() {
                     onCheckedChange = {
                         Repo.setKeepRecording(it)
                         Repo.postStatus(
-                            if (it) "Recordings keep running across channel changes"
-                            else "Recordings stop on channel change"
+                            context.getString(
+                                if (it) R.string.settings_keep_recording_on
+                                else R.string.settings_keep_recording_off
+                            )
                         )
                     }
                 )
@@ -308,12 +370,13 @@ fun SettingsScreen() {
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("Casting", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_casting),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Chromecast cannot play raw MPEG-TS, which is what most IPTV streams are. " +
-                    "The relay converts the stream to HLS on this phone so any Chromecast, " +
-                    "Google TV or Android TV can play it.",
+                stringResource(R.string.settings_casting_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -322,77 +385,86 @@ fun SettingsScreen() {
                 FilterChip(
                     selected = castMode == CastMode.AUTO,
                     onClick = { Repo.setCastMode(CastMode.AUTO) },
-                    label = { Text("Auto") }
+                    label = { Text(stringResource(R.string.settings_cast_auto)) }
                 )
                 FilterChip(
                     selected = castMode == CastMode.DIRECT,
                     onClick = { Repo.setCastMode(CastMode.DIRECT) },
-                    label = { Text("Direct") }
+                    label = { Text(stringResource(R.string.settings_cast_direct)) }
                 )
                 FilterChip(
                     selected = castMode == CastMode.RELAY,
                     onClick = { Repo.setCastMode(CastMode.RELAY) },
-                    label = { Text("Relay") }
+                    label = { Text(stringResource(R.string.settings_cast_relay)) }
                 )
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                "HLS relay: ${RelayStatus.describe(relayStatus)}",
+                stringResource(R.string.settings_relay_line, RelayStatus.describe(relayStatus)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Phone address for the TV: ${Net.lanIp() ?: "not on Wi-Fi"}",
+                stringResource(
+                    R.string.settings_phone_address,
+                    Net.lanIp() ?: stringResource(R.string.settings_not_on_wifi)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(6.dp))
             Row {
-                TextButton(onClick = { refreshRelayStatus() }) { Text("Refresh status") }
+                TextButton(onClick = { refreshRelayStatus() }) {
+                    Text(stringResource(R.string.settings_refresh_status))
+                }
                 Spacer(Modifier.width(8.dp))
                 TextButton(onClick = {
                     RelayManager.stop()
                     refreshRelayStatus()
-                    Repo.postStatus("Relay stopped")
-                }) { Text("Stop relay") }
+                    Repo.postStatus(context.getString(R.string.settings_relay_stopped))
+                }) { Text(stringResource(R.string.settings_stop_relay)) }
             }
 
             Spacer(Modifier.height(22.dp))
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("Playlists", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_playlists),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "${playlists.size} saved. Auto-refresh runs in the background at the interval " +
-                    "set on each playlist (minimum 15 minutes).",
+                pluralStringResource(
+                    R.plurals.playlists_saved,
+                    playlists.size,
+                    L10n.num(playlists.size)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(8.dp))
             Button(onClick = {
-                Repo.postStatus("Refreshing all playlists…")
+                Repo.postStatus(context.getString(R.string.settings_refresh_all_status))
                 Repo.refreshAllAsync()
-            }) { Text("Refresh all now") }
+            }) { Text(stringResource(R.string.settings_refresh_all)) }
 
             Spacer(Modifier.height(22.dp))
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("Updates", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_updates),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = if (BuildConfig.SELF_UPDATE) {
-                    "Current version: v${BuildConfig.VERSION_NAME}\n" +
-                        "This build updates itself from GitHub Releases: when a new version is " +
-                        "published it is downloaded and installed straight from the app."
-                } else {
-                    "Current version: v${BuildConfig.VERSION_NAME}\n" +
-                        "This build is updated by Google Play. Use the button below to ask Play " +
-                        "for a new version — it downloads in the background and the app restarts " +
-                        "when it is ready."
-                },
+                text = stringResource(
+                    if (BuildConfig.SELF_UPDATE) R.string.settings_updates_self
+                    else R.string.settings_updates_play,
+                    BuildConfig.VERSION_NAME
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -400,15 +472,15 @@ fun SettingsScreen() {
             Button(onClick = {
                 if (BuildConfig.SELF_UPDATE) {
                     scope.launch {
-                        Repo.postStatus("Checking GitHub for updates…")
+                        Repo.postStatus(context.getString(R.string.settings_checking_github))
                         Updater.checkForUpdate(BuildConfig.VERSION_NAME, isManual = true)
                     }
                 } else {
-                    Repo.postStatus("Checking Google Play for updates…")
+                    Repo.postStatus(context.getString(R.string.settings_checking_play))
                     PlayUpdate.checkAndPrompt(context) { Repo.postStatus(it) }
                 }
             }) {
-                Text("Check for updates now")
+                Text(stringResource(R.string.settings_check_updates))
             }
 
             Spacer(Modifier.height(22.dp))
@@ -416,18 +488,20 @@ fun SettingsScreen() {
             Spacer(Modifier.height(16.dp))
 
             // -------------------------------------------------- speed test
-            Text("Server speed test", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_speed),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Measures the link between this device and the provider: how fast it " +
-                    "answers, and how much a real stream downloads per second.",
+                stringResource(R.string.settings_speed_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(8.dp))
             if (playlists.isEmpty()) {
                 Text(
-                    "Add a playlist first.",
+                    stringResource(R.string.settings_add_playlist_first),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -441,8 +515,10 @@ fun SettingsScreen() {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(pl.name, style = MaterialTheme.typography.bodyMedium)
+                        // Speed figures are numbers and units only: monospace is
+                        // right for figures, never for Arabic prose.
                         Text(
-                            speedResults[pl.id] ?: "Not tested yet",
+                            speedResults[pl.id] ?: stringResource(R.string.settings_not_tested),
                             style = MaterialTheme.typography.labelMedium
                                 .copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -459,7 +535,13 @@ fun SettingsScreen() {
                             }
                         }
                     ) {
-                        Text(if (speedBusy == pl.id) "Testing…" else "Test")
+                        Text(
+                            if (speedBusy == pl.id) {
+                                stringResource(R.string.settings_testing)
+                            } else {
+                                stringResource(R.string.settings_test)
+                            }
+                        )
                     }
                 }
             }
@@ -469,18 +551,20 @@ fun SettingsScreen() {
             Spacer(Modifier.height(16.dp))
 
             // -------------------------------------------------- guide sources
-            Text("TV guide sources", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_guide_sources),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Add a public XMLTV guide for channels your provider leaves without a schedule. " +
-                    "Your provider's own guide always wins where it exists.",
+                stringResource(R.string.settings_guide_sources_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = { Nav.push(Screen.EpgSources) }) {
-                    Text("Manage guides")
+                    Text(stringResource(R.string.settings_manage_guides))
                 }
             }
 
@@ -488,22 +572,24 @@ fun SettingsScreen() {
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("Backup & restore", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_backup),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "One JSON file with your playlists, favourites and resume points — " +
-                    "handy when you set up a second device. Device settings stay here.",
+                stringResource(R.string.settings_backup_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = { exportLauncher.launch("iptv-player-backup.json") }) {
-                    Text("Export backup")
+                    Text(stringResource(R.string.settings_export_backup))
                 }
                 TextButton(
                     onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
-                ) { Text("Import backup") }
+                ) { Text(stringResource(R.string.settings_import_backup)) }
             }
             backupNote?.let {
                 Spacer(Modifier.height(6.dp))
@@ -518,12 +604,17 @@ fun SettingsScreen() {
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
 
-            Text("About", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.settings_about),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Internet TV Player ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})\n" +
-                    "M3U playlists and Xtream Codes accounts, Media3/ExoPlayer playback, " +
-                    "Chromecast support, background auto-refresh.",
+                stringResource(
+                    R.string.settings_about_text,
+                    BuildConfig.VERSION_NAME,
+                    L10n.num(BuildConfig.VERSION_CODE)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

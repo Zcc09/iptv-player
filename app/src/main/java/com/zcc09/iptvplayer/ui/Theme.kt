@@ -7,12 +7,15 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zcc09.iptvplayer.core.L10n
 
 /**
  * Visual direction: a broadcast control surface.
@@ -134,6 +137,35 @@ private val IptvType = Typography(
     )
 )
 
+/**
+ * Arabic uses the same sans-serif scale with zero tracking: positive letter
+ * spacing pulls Arabic's joined letters apart and makes the word look broken.
+ * Monospace is never applied to Arabic text - it is reserved for channel
+ * numbers and figures (ChannelsScreen channel numbers, SettingsScreen speed
+ * figures).
+ */
+private fun TextStyle.flat(): TextStyle = copy(letterSpacing = 0.sp)
+
+private val IptvTypeArabic: Typography = with(IptvType) {
+    Typography(
+        displayLarge = displayLarge.flat(),
+        displayMedium = displayMedium.flat(),
+        displaySmall = displaySmall.flat(),
+        headlineLarge = headlineLarge.flat(),
+        headlineMedium = headlineMedium.flat(),
+        headlineSmall = headlineSmall.flat(),
+        titleLarge = titleLarge.flat(),
+        titleMedium = titleMedium.flat(),
+        titleSmall = titleSmall.flat(),
+        bodyLarge = bodyLarge.flat(),
+        bodyMedium = bodyMedium.flat(),
+        bodySmall = bodySmall.flat(),
+        labelLarge = labelLarge.flat(),
+        labelMedium = labelMedium.flat(),
+        labelSmall = labelSmall.flat()
+    )
+}
+
 /** Nested radii: controls 8, cards 12, sheets 16. */
 private val IptvShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
@@ -145,11 +177,12 @@ private val IptvShapes = Shapes(
 
 @Composable
 fun IptvTheme(content: @Composable () -> Unit) {
+    val language by L10n.tag.collectAsState()
     // Dark-only by design (a TV app), but the palette is a normal color scheme so
     // a light one can be added without touching call sites.
     MaterialTheme(
         colorScheme = IptvColors,
-        typography = IptvType,
+        typography = if (L10n.isArabic(language)) IptvTypeArabic else IptvType,
         shapes = IptvShapes,
         content = content
     )
