@@ -28,8 +28,35 @@ object EpgStore {
     data class EpgCache(
         val fetchedAt: Long,
         val missing: Boolean,
-        val programs: Map<String, List<EpgProgram>>
+        val programs: Map<String, List<EpgProgram>>,
+        /**
+         * Guide channel id -> display name from `<channel>` elements. Default
+         * keeps cache files written before this field existed decodable.
+         */
+        val names: Map<String, String> = emptyMap()
     )
+
+    private data class Resolved(val cache: EpgCache, val guideId: String?)
+
+    // Name resolution is a scan over 912 guide channels; a guide row asks for
+    // its programmes on every recomposition, so the answer is remembered per
+    // channel. It lives beside the cache, never inside the JSON.
+    private val resolved = HashMap<String, Resolved>()
+
+    /** Programs for a channel resolved by name, cached against this snapshot. */
+    private fun nameMatch(cache: EpgCache, channel: Channel): String? {
+        val key = channel.playlistId + "|" + channel.id
+        return synchronized(resolved) {
+            val hit = resolved[key]
+            if (hit != null && hit.cache === cache) {
+                hit.guideId
+            } else {
+                val found = EpgMatch.best(channel.name, cache.names)?.first
+                resolved[key] = Resolved(cache, found)
+                found
+            }
+        }
+    }
 
     /** True when the snapshot carries no usable EPG at all. */
     val EpgCache.empty: Boolean
@@ -89,7 +116,10 @@ object EpgStore {
         if (channel.epgId.isNotEmpty()) {
             c.programs[channel.epgId]?.takeIf { it.isNotEmpty() }?.let { return it }
         }
-        return c.programs[channel.streamId.toString()]?.takeIf { it.isNotEmpty() }
+        c.programs[channel.streamId.toString()]?.takeIf { it.isNotEmpty() }?.let { return it }
+        if (c.names.isEmpty()) return null
+        val guideId = nameMatch(c, channel) ?: return null
+        return c.programs[guideId]?.takeIf { it.isNotEmpty() }
     }
 
     private fun programsOf(playlistId: String, channel: Channel): List<EpgProgram>? =
@@ -109,7 +139,7 @@ object EpgStore {
         synchronized(lock) { if (!refreshing.add(playlist.id)) return }
         try {
             val cache = withContext(Dispatchers.IO) {
-                val programs: Map<String, List<EpgProgram>> = if (playlist.epgUrl.isNotBlank()) {
+                val fetched: Fetched = if (playlist.epgUrl.isNotBlank()) {
                     // An explicit guide URL wins: it is the only option for an M3U
                     // playlist and lets an Xtream account point at a better feed.
                     fetchStreamed(playlist.epgUrl)
@@ -125,23 +155,32 @@ object EpgStore {
                     // serve. `get_full_epg` remains as the fallback for XC panels
                     // that implement it and not /xmltv.php.
                     val fromXmltv = fetchStreamed(api.xmltvUrl())
-                    if (fromXmltv.isNotEmpty()) {
+                    if (fromXmltv.programs.isNotEmpty()) {
                         fromXmltv
                     } else {
-                        runCatching {
-                            EpgParser.parse(
-                                api.fullEpg(today.format(dateFmt), today.plusDays(1).format(dateFmt))
-                            )
-                        }.getOrNull() ?: emptyMap()
+                        Fetched(
+                            runCatching {
+                                EpgParser.parse(
+                                    api.fullEpg(today.format(dateFmt), today.plusDays(1).format(dateFmt))
+                                )
+                            }.getOrNull() ?: emptyMap(),
+                            emptyMap()
+                        )
                     }
                 }
                 // Guides the viewer added app-wide fill channels the provider
                 // left without a schedule; the provider's own data wins.
-                val merged = EpgMerge.merge(programs, EpgSources.cachedMerged())
+                val merged = EpgMerge.merge(fetched.programs, EpgSources.cachedMerged())
+                // Display names travel with the extra guides too, so matching
+                // works when the good feed was added app-wide rather than as
+                // this playlist's URL. The playlist's own names win on conflict.
+                val names = LinkedHashMap<String, String>(EpgSources.cachedMergedNames())
+                names.putAll(fetched.names)
                 EpgCache(
                     fetchedAt = System.currentTimeMillis(),
                     missing = merged.isEmpty(),
-                    programs = merged
+                    programs = merged,
+                    names = names
                 )
             }
             if (cache.missing) Logx.i("E2E EPG_MISSING playlist=${playlist.id}")
@@ -170,6 +209,11 @@ object EpgStore {
             store[playlistId] = cache
             flows.getOrPut(playlistId) { MutableStateFlow(store[playlistId]) }.value = cache
         }
+        // Drop name resolutions for the snapshot just replaced so the old
+        // cache (and its programmes) is not kept alive by this map.
+        synchronized(resolved) {
+            resolved.keys.removeAll { it.startsWith("$playlistId|") }
+        }
         withContext(Dispatchers.IO) {
             val file = cacheFile(playlistId) ?: return@withContext
             runCatching {
@@ -179,12 +223,21 @@ object EpgStore {
         }
     }
 
+    /** Programs and channel display names from one streamed guide. */
+    private data class Fetched(
+        val programs: Map<String, List<EpgProgram>>,
+        val names: Map<String, String>
+    )
+
     /** Fetch a guide as a stream and keep only the window the screen can show. */
-    private fun fetchStreamed(url: String): Map<String, List<EpgProgram>> = runCatching {
+    private fun fetchStreamed(url: String): Fetched = runCatching {
         Http.openTextStream(url, timeoutMs = 45_000, ua = Repo.userAgent).use { stream ->
-            EpgParser.prune(EpgParser.parseStream(stream))
+            val names = LinkedHashMap<String, String>()
+            val programs = EpgParser.prune(EpgParser.parseStream(stream, names))
+            Fetched(programs, names)
         }
-    }.onFailure { Logx.w("EPG_STREAM_FAILED ${it.message}") }.getOrNull() ?: emptyMap()
+    }.onFailure { Logx.w("EPG_STREAM_FAILED ${it.message}") }.getOrNull()
+        ?: Fetched(emptyMap(), emptyMap())
 
     private fun cacheFile(playlistId: String): File? {
         return File(File(Repo.cacheDir, "epg"), "$playlistId.json")

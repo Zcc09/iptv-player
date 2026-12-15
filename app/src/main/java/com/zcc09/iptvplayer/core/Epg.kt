@@ -59,12 +59,33 @@ object EpgParser {
      * allocation"). Elements are consumed one at a time, so only the programme
      * currently being read is buffered.
      */
-    fun parseStream(input: java.io.InputStream): Map<String, List<EpgProgram>> {
+    fun parseStream(
+        input: java.io.InputStream,
+        names: MutableMap<String, String>? = null
+    ): Map<String, List<EpgProgram>> {
         val byChannel = LinkedHashMap<String, MutableList<EpgProgram>>()
         val reader = java.io.BufferedReader(java.io.InputStreamReader(input, Charsets.UTF_8), 64 * 1024)
         var pending = StringBuilder(4096)
+        // Channels carry the display names used when a playlist's ids do not
+        // line up with this guide's. A separate buffer keeps the programme
+        // path above unchanged; channel elements are tiny and close quickly.
+        var channelPending = StringBuilder(1024)
         reader.useLines { lines ->
             for (line in lines) {
+                if (names != null && (channelPending.isNotEmpty() || line.contains("<channel"))) {
+                    channelPending.append(line).append('\n')
+                    while (true) {
+                        val close = channelPending.indexOf("</channel>")
+                        if (close < 0) break
+                        val end = close + "</channel>".length
+                        val open = channelPending.lastIndexOf("<channel", close)
+                        if (open >= 0) captureChannel(channelPending.substring(open, end), names)
+                        channelPending.delete(0, end)
+                    }
+                    // Same defensive cap as programmes: a file that never
+                    // closes a tag must not grow this buffer without bound.
+                    if (channelPending.length > 64 * 1024) channelPending = StringBuilder(1024)
+                }
                 // Most files are one programme per line: skip the rest cheaply.
                 if (pending.isEmpty() && !line.contains("<programme")) continue
                 pending.append(line).append('\n')
@@ -86,6 +107,15 @@ object EpgParser {
         }
         for (programs in byChannel.values) programs.sortBy { it.startEpochSec }
         return byChannel
+    }
+
+    /** First `<display-name>` of one `<channel id="…">` element wins. */
+    private fun captureChannel(element: String, names: MutableMap<String, String>) {
+        val match = XMLTV_CHANNEL.find(element) ?: return
+        val id = attr(match.groupValues[1], "id") ?: return
+        if (names.containsKey(id)) return
+        val display = find(XMLTV_DISPLAY_NAME, match.groupValues[2]) ?: return
+        names[id] = display
     }
 
     /** One `<programme …>…</programme>` element, as the streaming reader sees it. */
@@ -235,6 +265,10 @@ object EpgParser {
         Regex("(?s)<epg_program\\b[^>]*>(.*?)</epg_program>")
     private val XMLTV_PROGRAMME =
         Regex("(?s)<programme\\b([^>]*)>(.*?)</programme>")
+    private val XMLTV_CHANNEL =
+        Regex("(?s)<channel\\b([^>]*)>(.*?)</channel>")
+    private val XMLTV_DISPLAY_NAME =
+        Regex("(?s)<display-name\\b[^>]*>(.*?)</display-name>")
     private val OFFSET = Regex("([+-])(\\d{2})(\\d{2})\\s*$")
     private val XMLTV_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
     private val TITLE =

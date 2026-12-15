@@ -17,7 +17,8 @@ import java.util.UUID
  *
  * A playlist's own guide (Xtream `/xmltv.php`, or the per-playlist EPG URL)
  * describes that provider. This is the other case: a public feed that covers
- * channels from anywhere, added by the viewer and matched by channel id.
+ * channels from anywhere, added by the viewer and matched by channel id or,
+ * when the feed uses different ids, by channel display name.
  */
 @Serializable
 data class EpgSource(
@@ -91,9 +92,14 @@ object EpgSources {
             note = "Pluto TV channels only"
         ),
         EpgPreset(
-            name = "UAE & Arabic",
+            name = "UAE (public)",
             url = "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz",
-            note = "Gzipped feed — inflated automatically"
+            note = "912 channels · 87,461 programmes"
+        ),
+        EpgPreset(
+            name = "beIN Sports",
+            url = "https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz",
+            note = "80 channels · 4,325 programmes — numbered beIN and Alkass feeds"
         )
     )
 
@@ -147,15 +153,18 @@ object EpgSources {
         val result = runCatching {
             // Streamed, never a whole String: public guides inflate to 50 MB+.
             Http.openTextStream(source.url, timeoutMs = 45_000, ua = Repo.userAgent).use { stream ->
-                EpgParser.prune(EpgParser.parseStream(stream))
+                val names = LinkedHashMap<String, String>()
+                val programs = EpgParser.prune(EpgParser.parseStream(stream, names))
+                programs to names
             }
         }
         val updated = result.fold(
-            onSuccess = { programs ->
+            onSuccess = { (programs, names) ->
                 val cache = EpgStore.EpgCache(
                     fetchedAt = started,
                     missing = programs.isEmpty(),
-                    programs = programs
+                    programs = programs,
+                    names = names
                 )
                 caches[source.id] = cache
                 writeCache(source.id, cache)
@@ -202,6 +211,22 @@ object EpgSources {
             val cache = caches[s.id] ?: readCache(s.id)?.also { caches[s.id] = it } ?: continue
             if (cache.missing || cache.programs.isEmpty()) continue
             merged = EpgMerge.merge(merged, cache.programs)
+        }
+        return merged
+    }
+
+    /**
+     * Display names from every enabled guide, so a playlist cache can resolve
+     * channels by name even when the guide was added app-wide. First source
+     * that names a guide id keeps it.
+     */
+    fun cachedMergedNames(): Map<String, String> {
+        if (_items.value.none { it.enabled }) return emptyMap()
+        val merged = LinkedHashMap<String, String>()
+        for (s in _items.value.filter { it.enabled }) {
+            val cache = caches[s.id] ?: readCache(s.id)?.also { caches[s.id] = it } ?: continue
+            if (cache.missing || cache.names.isEmpty()) continue
+            for ((id, name) in cache.names) merged.putIfAbsent(id, name)
         }
         return merged
     }
