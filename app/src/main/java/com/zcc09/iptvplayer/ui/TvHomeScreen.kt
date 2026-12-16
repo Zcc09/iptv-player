@@ -1256,7 +1256,7 @@ private fun TvChannelsEmptyState(
         if (isBusy) {
             LinearProgressIndicator(
                 modifier = Modifier.width(280.dp).height(4.dp),
-                color = Oled.VioletSignal,
+                color = cs.primary,
                 trackColor = cs.surfaceVariant
             )
         } else {

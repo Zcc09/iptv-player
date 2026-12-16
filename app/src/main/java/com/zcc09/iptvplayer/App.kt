@@ -9,12 +9,14 @@ import com.zcc09.iptvplayer.core.L10n
 import com.zcc09.iptvplayer.core.Logx
 import com.zcc09.iptvplayer.core.Repo
 import com.zcc09.iptvplayer.core.Scheduler
+import com.zcc09.iptvplayer.core.ThemePrefs
 
 class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
         L10n.init(this)
+        ThemePrefs.init(this)
         Repo.init(this)
         EpgStore.init(this)
         EpgSources.init(this)

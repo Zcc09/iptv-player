@@ -1,6 +1,7 @@
 package com.zcc09.iptvplayer.ui
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -8,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -17,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zcc09.iptvplayer.R
 import com.zcc09.iptvplayer.core.L10n
+import com.zcc09.iptvplayer.core.ThemePrefs
 
 /**
  * Visual direction: Amber-OLED (the Zcc09 design identity, tokens v1.0).
@@ -33,9 +36,12 @@ import com.zcc09.iptvplayer.core.L10n
  *    no drop shadows, no glows.
  *  - Amber is two tokens: #FF7309 for text, icons, focus rings and tracks on black
  *    (7.7:1), #B84200 for filled surfaces that carry white ink (5.5:1).
- *  - Ultraviolet (#6700FF / text #B180FF) never leaves the app UI — never an icon.
+ *  - ONE accent. No violet / second hue: the viewer may pick another accent hue in
+ *    Settings -> Appearance, which replaces amber everywhere; surfaces stay derived.
  *  - IBM Plex Sans for copy, IBM Plex Mono (tabular) for every live figure.
  *  - Sentence case only; 8dp control radius, 12dp card radius.
+ *  - Viewer-tunable: background + accent (ThemePrefs). Everything else is derived
+ *    or fixed, so customisation cannot break contrast or introduce a second accent.
  */
 private val Void = Color(0xFF000000) // root canvas, pixels off
 private val Surface1 = Color(0xFF08080C) // cards and panels
@@ -55,10 +61,6 @@ private val AmberFill = Color(0xFFB84200) // filled primary, white ink
 private val AmberSignal = Color(0xFFFF7309) // amber ink on black, focus, tracks
 private val AmberSoft = Color(0x24FF7309) // amber as a container tint
 
-private val VioletSignal = Color(0xFF6700FF) // in-app only: selection, progress
-private val VioletInk = Color(0xFFB180FF) // violet text on dark, 7.4:1
-private val VioletSoft = Color(0x2E6700FF) // selected surface tint
-
 private val Bad = Color(0xFFF43F5E)
 private val BadSoft = Color(0xFF350D19)
 
@@ -72,8 +74,6 @@ object Oled {
     val Bad = Color(0xFFF43F5E)       // recording / failure
     val InkMuted = Color(0xFF8C93B5)  // metadata, captions
     val InkDisabled = Color(0xFF555B78)
-    val VioletSignal = Color(0xFF6700FF) // in-app accent: progress, active underline
-    val VioletInk = Color(0xFFB180FF)
     val AmberSignal = Color(0xFFFF7309)
     val AmberFill = Color(0xFFB84200)
     val LineSubtle = Color(0x17D2D9FB)
@@ -95,48 +95,73 @@ val PlexMono = FontFamily(
     Font(R.font.ibm_plex_mono_semibold, FontWeight.SemiBold)
 )
 
-/**
- * Material slots, mapped to the Amber-OLED semantics:
- *  primary          amber ink (#FF7309) — text, icons, focus, tracks on black
- *  primaryContainer filled amber (#B84200) with white ink — "the one loud card/button"
- *  onPrimary        black — any default Filled Button (amber #FF7309 behind black text)
- *  secondary        semantic good — the "Connected" line
- *  secondaryContainer violet soft + violet ink — FilterChip selected (selection is violet)
- *  tertiary         ultraviolet — in-app accent: progress bars, active underline, badges
- */
-private val IptvColors = darkColorScheme(
-    primary = AmberSignal,
-    onPrimary = Void,
-    primaryContainer = AmberFill,
-    onPrimaryContainer = InkPrimary,
-    inversePrimary = AmberSignal,
-    secondary = VioletInk,
-    onSecondary = Void,
-    secondaryContainer = VioletSoft,
-    onSecondaryContainer = VioletInk,
-    tertiary = VioletSignal,
-    onTertiary = InkPrimary,
-    tertiaryContainer = VioletSoft,
-    onTertiaryContainer = VioletInk,
-    background = Void,
-    onBackground = InkPrimary,
-    surface = Surface1,
-    onSurface = InkPrimary,
-    surfaceVariant = Surface2,
-    onSurfaceVariant = InkSecondary,
-    surfaceContainerLow = Surface1,
-    surfaceContainer = Surface1,
-    surfaceContainerHigh = Surface2,
-    surfaceContainerHighest = Surface3,
-    surfaceTint = AmberSignal,
-    outline = LineDefault,
-    outlineVariant = LineSubtle,
-    error = Bad,
-    onError = InkPrimary,
-    errorContainer = BadSoft,
-    onErrorContainer = Color(0xFFFECDD3),
-    scrim = Void
+/** Blend two colours: t=0 is [a], t=1 is [b]. Used to derive surface steps. */
+private fun blend(a: Color, b: Color, t: Float): Color = Color(
+    red = a.red + (b.red - a.red) * t,
+    green = a.green + (b.green - a.green) * t,
+    blue = a.blue + (b.blue - a.blue) * t,
+    alpha = 1f
 )
+
+/**
+ * One accent, chosen by the viewer (Amber-OLED's #FF7309 by default). Everything
+ * else is either fixed identity ink/hairlines or derived from the canvas and the
+ * accent — there is no second accent to compete with it.
+ *
+ *  primary          the accent as text/icons/focus/tracks on the canvas
+ *  primaryContainer the same accent darkened for a filled surface under white ink
+ *  onPrimary        black — a Filled Button is accent behind black text
+ *  secondaryContainer accent at 18% over the canvas + accent ink: the selected chip
+ *  tertiary          the accent again (no second hue in the default identity)
+ *  surfaces          canvas, then two steps lifted toward the ice-periwinkle ink
+ */
+private fun schemeFor(style: ThemePrefs.Style): ColorScheme {
+    val accent = style.accent?.let { Color(it) } ?: AmberSignal
+    val canvas = style.bg?.let { Color(it) } ?: Void
+    val customBg = style.bg != null
+    val s1 = if (customBg) blend(canvas, InkSecondary, 0.055f) else Surface1
+    val s2 = if (customBg) blend(canvas, InkSecondary, 0.10f) else Surface2
+    val s3 = if (customBg) blend(canvas, InkSecondary, 0.16f) else Surface3
+    val soft = blend(canvas, accent, 0.18f)
+    val fill = if (style.accent != null) {
+        Color(accent.red * 0.72f, accent.green * 0.72f, accent.blue * 0.72f)
+    } else {
+        AmberFill
+    }
+    return darkColorScheme(
+        primary = accent,
+        onPrimary = Void,
+        primaryContainer = fill,
+        onPrimaryContainer = InkPrimary,
+        inversePrimary = accent,
+        secondary = accent,
+        onSecondary = Void,
+        secondaryContainer = soft,
+        onSecondaryContainer = accent,
+        tertiary = accent,
+        onTertiary = Void,
+        tertiaryContainer = soft,
+        onTertiaryContainer = accent,
+        background = canvas,
+        onBackground = InkPrimary,
+        surface = s1,
+        onSurface = InkPrimary,
+        surfaceVariant = s2,
+        onSurfaceVariant = InkSecondary,
+        surfaceContainerLow = s1,
+        surfaceContainer = s1,
+        surfaceContainerHigh = s2,
+        surfaceContainerHighest = s3,
+        surfaceTint = accent,
+        outline = LineDefault,
+        outlineVariant = LineSubtle,
+        error = Bad,
+        onError = InkPrimary,
+        errorContainer = BadSoft,
+        onErrorContainer = Color(0xFFFECDD3),
+        scrim = Void
+    )
+}
 
 /**
  * A short scale on two weights (400 / 500). Hierarchy comes from size and
@@ -243,8 +268,10 @@ private val IptvShapes = Shapes(
 @Composable
 fun IptvTheme(content: @Composable () -> Unit) {
     val language by L10n.tag.collectAsState()
+    val style by ThemePrefs.style.collectAsState()
+    val colors = remember(style) { schemeFor(style) }
     MaterialTheme(
-        colorScheme = IptvColors,
+        colorScheme = colors,
         typography = if (L10n.isArabic(language)) IptvTypeArabic else IptvType,
         shapes = IptvShapes,
         content = content

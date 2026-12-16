@@ -255,7 +255,7 @@ fun PlaylistEditScreen(playlistId: String?) {
                     }
                 ) { Text("Test connection") }
                 Spacer(Modifier.width(8.dp))
-                if (testing) CircularProgressIndicator(color = Oled.VioletSignal, modifier = Modifier.height(20.dp).width(20.dp))
+                if (testing) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.height(20.dp).width(20.dp))
             }
 
             testResult?.let {

@@ -230,4 +230,23 @@
     <string name="settings_restored">تمت استعادة %1$s — جارٍ تنزيل قوائم القنوات…</string>
     <string name="settings_about">حول التطبيق</string>
     <string name="settings_about_text">Internet TV Player %1$s (إصدار البناء %2$s)\nقوائم M3U وحسابات Xtream Codes، تشغيل عبر Media3/ExoPlayer، دعم Chromecast، وتحديث تلقائي في الخلفية.</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_appearance_desc">الخلفية ولون التمييز للتطبيق كله. تتبع الأسطح والحدود والنص اختيارك.</string>
+    <string name="settings_theme_bg">الخلفية</string>
+    <string name="settings_theme_accent">لون التمييز</string>
+    <string name="settings_theme_reset">إعادة إلى Amber-OLED</string>
+    <string name="settings_theme_reset_status">تمت إعادة الألوان إلى Amber-OLED.</string>
+    <string name="settings_theme_bg_oled">أسود OLED</string>
+    <string name="settings_theme_bg_charcoal">فحمي</string>
+    <string name="settings_theme_bg_slate">إردوازي</string>
+    <string name="settings_theme_bg_navy">كحلي</string>
+    <string name="settings_theme_bg_warm">دافئ</string>
+    <string name="settings_theme_ac_amber">كهرماني</string>
+    <string name="settings_theme_ac_coral">مرجاني</string>
+    <string name="settings_theme_ac_rose">وردي</string>
+    <string name="settings_theme_ac_gold">ذهبي</string>
+    <string name="settings_theme_ac_green">أخضر</string>
+    <string name="settings_theme_ac_teal">أزرق مخضر</string>
+    <string name="settings_theme_ac_sky">سماوي</string>
+    <string name="settings_theme_ac_blue">أزرق</string>
 </resources>

@@ -210,4 +210,23 @@
     <string name="settings_restored">Restored %1$s — downloading channel lists…</string>
     <string name="settings_about">About</string>
     <string name="settings_about_text">Internet TV Player %1$s (build %2$s)\nM3U playlists and Xtream Codes accounts, Media3/ExoPlayer playback, Chromecast support, background auto-refresh.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_desc">Background and accent for the whole app. Surfaces, hairlines and text follow your pick.</string>
+    <string name="settings_theme_bg">Background</string>
+    <string name="settings_theme_accent">Accent</string>
+    <string name="settings_theme_reset">Reset to Amber-OLED</string>
+    <string name="settings_theme_reset_status">Colours reset to Amber-OLED.</string>
+    <string name="settings_theme_bg_oled">OLED black</string>
+    <string name="settings_theme_bg_charcoal">Charcoal</string>
+    <string name="settings_theme_bg_slate">Slate</string>
+    <string name="settings_theme_bg_navy">Navy</string>
+    <string name="settings_theme_bg_warm">Warm</string>
+    <string name="settings_theme_ac_amber">Amber</string>
+    <string name="settings_theme_ac_coral">Coral</string>
+    <string name="settings_theme_ac_rose">Rose</string>
+    <string name="settings_theme_ac_gold">Gold</string>
+    <string name="settings_theme_ac_green">Green</string>
+    <string name="settings_theme_ac_teal">Teal</string>
+    <string name="settings_theme_ac_sky">Sky</string>
+    <string name="settings_theme_ac_blue">Blue</string>
 </resources>

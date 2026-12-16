@@ -258,7 +258,7 @@ private fun EpgSourceRow(
         ) {
             if (busy) {
                 CircularProgressIndicator(
-                    color = Oled.VioletSignal,
+                    color = MaterialTheme.colorScheme.primary,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(18.dp)
                 )

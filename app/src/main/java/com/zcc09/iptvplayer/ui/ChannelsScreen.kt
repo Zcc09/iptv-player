@@ -137,7 +137,7 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                 actions = {
                     if (refreshing) {
                         CircularProgressIndicator(
-                            color = Oled.VioletSignal,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.width(20.dp).height(20.dp).padding(end = 4.dp)
                         )
                     }

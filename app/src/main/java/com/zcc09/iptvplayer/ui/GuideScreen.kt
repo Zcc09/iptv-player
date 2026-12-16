@@ -472,7 +472,7 @@ private fun CenteredLoading(message: String) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CircularProgressIndicator(color = Oled.VioletSignal, modifier = Modifier.padding(bottom = 12.dp))
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 12.dp))
         Text(
             message,
             style = MaterialTheme.typography.bodyMedium,

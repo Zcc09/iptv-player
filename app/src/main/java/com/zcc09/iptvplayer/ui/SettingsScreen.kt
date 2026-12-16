@@ -56,6 +56,17 @@ import com.zcc09.iptvplayer.core.Repo
 import com.zcc09.iptvplayer.core.SpeedTest
 import com.zcc09.iptvplayer.core.Updater
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.zcc09.iptvplayer.core.ThemePrefs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +79,7 @@ fun SettingsScreen() {
     val usePreviewPane by Repo.previewPane.collectAsState()
     val epgWindow by Repo.epgWindowHours.collectAsState()
     val epgNowPlaying by Repo.epgNowPlaying.collectAsState()
+    val themeStyle by ThemePrefs.style.collectAsState()
     val playlists by Repo.playlists.collectAsState()
     var userAgent by remember { mutableStateOf(Repo.userAgent) }
     var relayStatus by remember { mutableStateOf(RelayManager.status()) }
@@ -241,6 +253,68 @@ fun SettingsScreen() {
                     checked = usePreviewPane,
                     onCheckedChange = { Repo.setPreviewPane(it) }
                 )
+            }
+
+            Spacer(Modifier.height(18.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                stringResource(R.string.settings_appearance),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(R.string.settings_appearance_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.settings_theme_bg),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                BACKGROUNDS.forEach { option ->
+                    Swatch(
+                        color = option.color,
+                        label = stringResource(option.label),
+                        selected = (themeStyle.bg ?: DEFAULT_BACKGROUND) == option.color,
+                        onClick = { ThemePrefs.setBackground(option.color) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(
+                stringResource(R.string.settings_theme_accent),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                ACCENTS.forEach { option ->
+                    Swatch(
+                        color = option.color,
+                        label = stringResource(option.label),
+                        selected = (themeStyle.accent ?: DEFAULT_ACCENT) == option.color,
+                        onClick = { ThemePrefs.setAccent(option.color) }
+                    )
+                }
+            }
+            if (themeStyle.isCustom) {
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = {
+                    ThemePrefs.reset()
+                    Repo.postStatus(context.getString(R.string.settings_theme_reset_status))
+                }) { Text(stringResource(R.string.settings_theme_reset)) }
             }
 
             Spacer(Modifier.height(18.dp))
@@ -621,4 +695,51 @@ fun SettingsScreen() {
             Spacer(Modifier.height(40.dp))
         }
     }
+}
+
+private data class ColourOption(val color: Int, val label: Int)
+
+private val DEFAULT_BACKGROUND: Int = 0xFF000000.toInt()
+private val DEFAULT_ACCENT: Int = 0xFFFF7309.toInt()
+
+/**
+ * Background presets, all near-black: the identity is a dark system and a light
+ * canvas would leave the fixed ink and hairline tokens unreadable. Each is a
+ * hue-tinted black, so the derived surface steps still read.
+ */
+private val BACKGROUNDS = listOf(
+    ColourOption(DEFAULT_BACKGROUND, R.string.settings_theme_bg_oled),
+    ColourOption(0xFF0E1014.toInt(), R.string.settings_theme_bg_charcoal),
+    ColourOption(0xFF101720.toInt(), R.string.settings_theme_bg_slate),
+    ColourOption(0xFF0A1220.toInt(), R.string.settings_theme_bg_navy),
+    ColourOption(0xFF141210.toInt(), R.string.settings_theme_bg_warm)
+)
+
+/** One accent, eight hues. The theme holds the contrast; the viewer only picks the hue. */
+private val ACCENTS = listOf(
+    ColourOption(DEFAULT_ACCENT, R.string.settings_theme_ac_amber),
+    ColourOption(0xFFFF5C4D.toInt(), R.string.settings_theme_ac_coral),
+    ColourOption(0xFFF43F5E.toInt(), R.string.settings_theme_ac_rose),
+    ColourOption(0xFFF5A524.toInt(), R.string.settings_theme_ac_gold),
+    ColourOption(0xFF22C55E.toInt(), R.string.settings_theme_ac_green),
+    ColourOption(0xFF14B8A6.toInt(), R.string.settings_theme_ac_teal),
+    ColourOption(0xFF38BDF8.toInt(), R.string.settings_theme_ac_sky),
+    ColourOption(0xFF3B82F6.toInt(), R.string.settings_theme_ac_blue)
+)
+
+@Composable
+private fun Swatch(color: Int, label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(Color(color))
+            .border(
+                width = if (selected) 3.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                shape = CircleShape
+            )
+            .semantics { contentDescription = label }
+            .clickable { onClick() }
+    )
 }

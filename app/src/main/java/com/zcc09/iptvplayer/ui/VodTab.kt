@@ -135,7 +135,7 @@ internal fun VodTabRow(
                     .tabIndicatorOffset(pos)
                     .fillMaxHeight()
                     .height(2.dp)
-                    .background(Oled.VioletSignal)
+                    .background(MaterialTheme.colorScheme.primary)
             )
         }
     ) {
@@ -501,7 +501,7 @@ private fun VodLoading(text: String) {
         modifier = Modifier.fillMaxWidth().padding(18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(color = Oled.VioletSignal, modifier = Modifier.width(18.dp).height(18.dp))
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(18.dp).height(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
