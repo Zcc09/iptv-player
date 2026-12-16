@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,32 +56,32 @@ val TvRailWidth = 236.dp
 
 /** Two weights only: 400 body/meta, 500 title/label. */
 val TvTitleStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = PlexSans,
     fontWeight = FontWeight.Medium,
     fontSize = 30.sp,
     lineHeight = 36.sp
 )
 val TvSectionStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = PlexSans,
     fontWeight = FontWeight.Medium,
     fontSize = 20.sp,
     lineHeight = 26.sp
 )
 val TvBodyStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = PlexSans,
     fontWeight = FontWeight.Normal,
     fontSize = 19.sp,
     lineHeight = 26.sp
 )
 val TvBodyStrongStyle = TvBodyStyle.copy(fontWeight = FontWeight.Medium)
 val TvMetaStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = PlexSans,
     fontWeight = FontWeight.Normal,
     fontSize = 15.sp,
     lineHeight = 20.sp
 )
 val TvMetaStrongStyle = TvMetaStyle.copy(fontWeight = FontWeight.Medium)
-val TvMonoStyle = TvMetaStyle.copy(fontFamily = FontFamily.Monospace)
+val TvMonoStyle = TvMetaStyle.copy(fontFamily = PlexMono)
 
 /**
  * The one focus affordance in the ten-foot tree: a surface step plus a 2dp

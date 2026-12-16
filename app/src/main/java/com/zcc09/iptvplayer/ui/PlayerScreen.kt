@@ -508,7 +508,7 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                     .align(Alignment.TopEnd)
                     .padding(top = 64.dp, end = 24.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xE6000000))
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.9f))
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 Text(
@@ -689,9 +689,9 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                 .padding(24.dp)
         ) {
             Surface(
-                color = Color(0xFF0F172A).copy(alpha = 0.92f),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.5.dp, Color(0xFF38BDF8)),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 tonalElevation = 8.dp
             ) {
                 Row(
@@ -702,7 +702,7 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                         url = channel.logo,
                         contentDescription = channel.name,
                         size = 48.dp,
-                        modifier = Modifier.background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                        modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                     )
                     Spacer(Modifier.width(14.dp))
                     Column {
@@ -713,9 +713,9 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                             color = Color.White
                         )
                         epgNowNext?.let { (now, next) ->
-                            Text(now, fontSize = 12.sp, color = Color(0xFF94A3B8), maxLines = 1)
+                            Text(now, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             next?.let {
-                                Text(it, fontSize = 12.sp, color = Color(0xFF94A3B8), maxLines = 1)
+                                Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
                         }
                         Row(
@@ -723,10 +723,10 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (channel.group.isNotBlank()) {
-                                Text(channel.group, fontSize = 12.sp, color = Color(0xFF94A3B8))
+                                Text(channel.group, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            TvBadge(text = "LIVE", color = Color(0xFFEF4444))
-                            videoSizeText?.let { TvBadge(text = it, color = Color(0xFF10B981)) }
+                            TvBadge(text = "LIVE", color = MaterialTheme.colorScheme.error)
+                            videoSizeText?.let { TvBadge(text = it, color = Oled.Good) }
                         }
                     }
                 }
@@ -741,7 +741,7 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
             modifier = Modifier.align(Alignment.CenterStart)
         ) {
             Surface(
-                color = Color(0xFF0A0F1D).copy(alpha = 0.95f),
+                color = MaterialTheme.colorScheme.background.copy(alpha = 0.95f),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
                 modifier = Modifier
                     .width(320.dp)
@@ -776,7 +776,7 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                                     Nav.replaceTop(Screen.Player(ch, null))
                                     showChannelDrawer = false
                                 },
-                                focusedBorderColor = Color(0xFF38BDF8),
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(56.dp)
@@ -785,7 +785,7 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .background(if (isCurrent) Color(0xFF1E293B) else Color.Transparent)
+                                        .background(if (isCurrent) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                                         .padding(horizontal = 10.dp)
                                 ) {
                                     RemoteImage(url = ch.logo, contentDescription = ch.name, size = 34.dp)
@@ -799,11 +799,11 @@ fun PlayerScreen(channel: Channel, urlOverride: String?) {
                                             maxLines = 1
                                         )
                                         if (ch.group.isNotBlank()) {
-                                            Text(ch.group, fontSize = 10.sp, color = Color(0xFF94A3B8), maxLines = 1)
+                                            Text(ch.group, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                         }
                                     }
                                     if (isCurrent) {
-                                        TvBadge(text = "PLAYING", color = Color(0xFF38BDF8))
+                                        TvBadge(text = "PLAYING", color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             }

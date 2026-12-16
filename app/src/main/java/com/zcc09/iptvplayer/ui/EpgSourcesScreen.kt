@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zcc09.iptvplayer.core.EpgSource
@@ -244,7 +243,7 @@ private fun EpgSourceRow(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = countsLine(source),
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = PlexMono),
                 color = if (source.lastOk) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
@@ -259,6 +258,7 @@ private fun EpgSourceRow(
         ) {
             if (busy) {
                 CircularProgressIndicator(
+                    color = Oled.VioletSignal,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(18.dp)
                 )
@@ -288,7 +288,7 @@ private fun EpgSourceRow(
 private fun StatusDot(ok: Boolean, enabled: Boolean) {
     val color = when {
         !enabled -> MaterialTheme.colorScheme.outline
-        ok -> Color(0xFF4CAF7D)
+        ok -> Oled.Good
         else -> MaterialTheme.colorScheme.error
     }
     Box(

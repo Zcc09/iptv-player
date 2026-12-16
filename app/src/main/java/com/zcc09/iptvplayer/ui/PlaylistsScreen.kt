@@ -229,7 +229,7 @@ private fun PlaylistCard(
                     }
                 }
                 if (refreshing) {
-                    CircularProgressIndicator(modifier = Modifier.width(22.dp).height(22.dp))
+                    CircularProgressIndicator(color = Oled.VioletSignal, modifier = Modifier.width(22.dp).height(22.dp))
                 }
             }
 

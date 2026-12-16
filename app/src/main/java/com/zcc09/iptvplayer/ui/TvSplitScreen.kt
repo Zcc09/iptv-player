@@ -43,7 +43,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -263,7 +262,7 @@ fun TvSplitScreen(playlistId: String, tenFoot: Boolean = false, showBack: Boolea
                         Text(
                             text = selected.number.toString(),
                             style = if (tenFoot) TvMonoStyle else MaterialTheme.typography.labelMedium
-                                .copy(fontFamily = FontFamily.Monospace),
+                                .copy(fontFamily = PlexMono),
                             color = cs.primary,
                             maxLines = 1
                         )
@@ -346,7 +345,7 @@ private fun SplitChannelRow(
                 Text(
                     text = channel.number.toString(),
                     style = if (tenFoot) TvMonoStyle
-                    else MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                    else MaterialTheme.typography.labelMedium.copy(fontFamily = PlexMono),
                     color = if (focused) cs.primary else cs.onSurfaceVariant,
                     maxLines = 1,
                     modifier = Modifier.width(if (tenFoot) 56.dp else 40.dp)
@@ -401,7 +400,7 @@ private fun UpNextList(playlistId: String, channel: Channel?, nowSec: Long, tenF
                 Text(
                     text = EpgParser.formatHm(program.startEpochSec),
                     style = if (tenFoot) TvMonoStyle
-                    else MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                    else MaterialTheme.typography.labelMedium.copy(fontFamily = PlexMono),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(if (tenFoot) 64.dp else 58.dp)
                 )
@@ -499,7 +498,7 @@ private fun StreamFacts(
     Text(
         text = facts,
         style = if (tenFoot) TvMonoStyle
-        else MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+        else MaterialTheme.typography.labelMedium.copy(fontFamily = PlexMono),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
         maxLines = 1,

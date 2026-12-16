@@ -520,7 +520,7 @@ fun SettingsScreen() {
                         Text(
                             speedResults[pl.id] ?: stringResource(R.string.settings_not_tested),
                             style = MaterialTheme.typography.labelMedium
-                                .copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                                .copy(fontFamily = PlexMono),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

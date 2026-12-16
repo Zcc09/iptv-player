@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -121,7 +123,22 @@ internal fun VodTabRow(
         add(ChannelsTab.RECORDINGS)
     }
     // A tab can disappear (playlist edited): never index with -1.
-    TabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0)) {
+    val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
+    TabRow(
+        selectedTabIndex = selectedIndex,
+        // The active-tab underline is 2dp ultraviolet: the one place the
+        // secondary accent marks "where I am" rather than "what is live".
+        indicator = { tabPositions ->
+            val pos = tabPositions.getOrNull(selectedIndex) ?: return@TabRow
+            Box(
+                Modifier
+                    .tabIndicatorOffset(pos)
+                    .fillMaxHeight()
+                    .height(2.dp)
+                    .background(Oled.VioletSignal)
+            )
+        }
+    ) {
         tabs.forEach { tab ->
             Tab(
                 selected = tab == selected,
@@ -484,7 +501,7 @@ private fun VodLoading(text: String) {
         modifier = Modifier.fillMaxWidth().padding(18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(modifier = Modifier.width(18.dp).height(18.dp))
+        CircularProgressIndicator(color = Oled.VioletSignal, modifier = Modifier.width(18.dp).height(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }

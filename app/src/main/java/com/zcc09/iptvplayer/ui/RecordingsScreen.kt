@@ -221,7 +221,7 @@ fun RecordingsScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B0E14))
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -233,7 +233,7 @@ fun RecordingsScreen() {
                 Icon(
                     Icons.Default.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color(0xFF94A3B8)
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
@@ -246,7 +246,7 @@ fun RecordingsScreen() {
             Text(
                 "${entries.size} file${if (entries.size == 1) "" else "s"}",
                 fontSize = 13.sp,
-                color = Color(0xFF94A3B8)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.weight(1f))
             TvTopActionPill("Delete all", enabled = entries.isNotEmpty()) { confirmDeleteAll = true }
@@ -282,7 +282,7 @@ fun RecordingsScreen() {
             Text(
                 "[Enter] Play    [B] Delete    [Back] Back",
                 fontSize = 12.sp,
-                color = Color(0xFF64748B),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
@@ -361,7 +361,7 @@ private fun TvRecordingRow(
                 Text(
                     "${formatDate(recording.startedAt)}  •  ${VersionTools.formatBytes(recording.sizeBytes)}",
                     fontSize = 12.sp,
-                    color = Color(0xFF94A3B8)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
@@ -380,9 +380,9 @@ private fun TvTopActionPill(label: String, enabled: Boolean = true, onClick: () 
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = when {
-            !enabled -> Color(0xFF131924)
-            isFocused -> Color(0xFF38BDF8)
-            else -> Color(0xFF1E2838)
+            !enabled -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            isFocused -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.surfaceVariant
         },
         modifier = Modifier
             .onFocusChanged { isFocused = it.isFocused }

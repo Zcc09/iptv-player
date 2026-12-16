@@ -152,7 +152,7 @@ private fun SheetNote(text: String, primary: Boolean = false, progress: Boolean 
         if (progress) {
             CircularProgressIndicator(
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary,
+                color = Oled.VioletSignal,
                 modifier = Modifier.size(14.dp)
             )
             Spacer(Modifier.width(10.dp))

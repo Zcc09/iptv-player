@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.zcc09.iptvplayer.R
@@ -138,6 +137,7 @@ fun ChannelsScreen(playlistId: String, initialTab: ChannelsTab = ChannelsTab.LIV
                 actions = {
                     if (refreshing) {
                         CircularProgressIndicator(
+                            color = Oled.VioletSignal,
                             modifier = Modifier.width(20.dp).height(20.dp).padding(end = 4.dp)
                         )
                     }
@@ -350,7 +350,7 @@ private fun ChannelRow(
                     Text(
                         text = L10n.num(channel.number),
                         style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = PlexMono
                         ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier

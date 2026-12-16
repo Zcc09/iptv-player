@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_bg">#FF0E1115</color>
-    <color name="brand_accent">#FF3DA9FC</color>
+    <color name="brand_bg">#FF000000</color>
+    <color name="brand_accent">#FFFF7309</color>
     <!-- Adaptive launcher icon background (matches the SyncPlayer tile). -->
-    <color name="ic_launcher_background">#FF14161C</color>
+    <color name="ic_launcher_background">#FF000000</color>
 </resources>
